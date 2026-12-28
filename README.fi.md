@@ -60,6 +60,10 @@ Palvelut näkevät IP-osoitteesi kuten mikä tahansa verkkosivu.
 
 Siisti tallentaa koneellesi asetuksesi, kanavalistan ja tarkistamiensa videoiden tunnisteet: AI-videot 30 päiväksi ja muut 7 päiväksi. Yksityisissä ikkunoissa näkyneitä videoita ei tallenneta. Kaikki tämä poistuu, kun poistat lisäosan. YouTuben oma sivu voi huomata, että Siisti on käytössä, koska lisäosa muuttaa sivua.
 
+## Tuki
+
+Siisti on ilmainen, ja kaikki ominaisuudet ovat kaikille avoimia. Jos pidät siitä, voit [tarjota minulle kahvin](https://buymeacoffee.com/snabu). ☕
+
 ## Ongelmat ja lisenssi
 
 Ilmoita viasta [GitHubissa](https://github.com/djsnabu/siisti/issues). Kerro, millä sivulla se tapahtui, mikä kieli YouTubessa on ja mitä odotit. Kuvakaappaus auttaa.

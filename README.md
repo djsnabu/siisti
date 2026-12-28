@@ -66,6 +66,10 @@ On your computer, Siisti stores your settings, the channel list and the ids of t
 
 Open an [issue](https://github.com/djsnabu/siisti/issues) and say which page it happened on, which language YouTube is in and what you expected. A screenshot helps.
 
+## Support
+
+Siisti is free, and every feature is open to everyone. If you like it, you can [buy me a coffee](https://buymeacoffee.com/snabu). ☕
+
 ## Development
 
 There is no build step. `tools/build-rules.mjs` writes the thumbnail rules in `extension/rules/`.

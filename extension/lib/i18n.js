@@ -118,6 +118,8 @@ globalThis.YTC = globalThis.YTC || {}
     'options.updateList': ['Update the list now', 'Päivitä lista nyt'],
     'options.updating': ['Updating…', 'Päivitetään…'],
     'options.sponsorCredit': ['Uses SponsorBlock data licensed under CC BY-NC-SA 4.0 from', 'Käyttää SponsorBlockin tietoja, lisenssi CC BY-NC-SA 4.0:'],
+    'options.support': ['Siisti is free, and every feature is open to everyone. If you like it, you can', 'Siisti on ilmainen, ja kaikki ominaisuudet ovat kaikille avoimia. Jos pidät siitä, voit'],
+    'options.coffee': ['buy me a coffee', 'tarjota minulle kahvin'],
     'options.backup': ['Backup', 'Varmuuskopio'],
     'options.backupHelp': ['The file holds your settings, channels and words. Importing replaces the current ones.', 'Tiedosto sisältää asetukset, kanavat ja sanat. Tuonti korvaa nykyiset.'],
     'options.export': ['Export to file', 'Vie tiedostoon'],
