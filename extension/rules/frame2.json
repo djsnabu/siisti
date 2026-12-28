@@ -14,11 +14,7 @@
         "image"
       ],
       "initiatorDomains": [
-        "youtube.com"
-      ],
-      "excludedInitiatorDomains": [
-        "studio.youtube.com",
-        "music.youtube.com"
+        "www.youtube.com"
       ]
     }
   },
@@ -37,11 +33,7 @@
         "image"
       ],
       "initiatorDomains": [
-        "youtube.com"
-      ],
-      "excludedInitiatorDomains": [
-        "studio.youtube.com",
-        "music.youtube.com"
+        "www.youtube.com"
       ]
     }
   },
@@ -60,11 +52,7 @@
         "image"
       ],
       "initiatorDomains": [
-        "youtube.com"
-      ],
-      "excludedInitiatorDomains": [
-        "studio.youtube.com",
-        "music.youtube.com"
+        "www.youtube.com"
       ]
     }
   },
@@ -83,11 +71,7 @@
         "image"
       ],
       "initiatorDomains": [
-        "youtube.com"
-      ],
-      "excludedInitiatorDomains": [
-        "studio.youtube.com",
-        "music.youtube.com"
+        "www.youtube.com"
       ]
     }
   },
@@ -106,11 +90,7 @@
         "image"
       ],
       "initiatorDomains": [
-        "youtube.com"
-      ],
-      "excludedInitiatorDomains": [
-        "studio.youtube.com",
-        "music.youtube.com"
+        "www.youtube.com"
       ]
     }
   },
@@ -129,11 +109,7 @@
         "image"
       ],
       "initiatorDomains": [
-        "youtube.com"
-      ],
-      "excludedInitiatorDomains": [
-        "studio.youtube.com",
-        "music.youtube.com"
+        "www.youtube.com"
       ],
       "responseHeaders": [
         {
@@ -167,11 +143,7 @@
         "image"
       ],
       "initiatorDomains": [
-        "youtube.com"
-      ],
-      "excludedInitiatorDomains": [
-        "studio.youtube.com",
-        "music.youtube.com"
+        "www.youtube.com"
       ],
       "responseHeaders": [
         {

@@ -6,7 +6,7 @@
 [data-ytc="dim"] { position: relative; }
 [data-ytc="dim"] > * { opacity: .18; transition: opacity .15s; }
 /* The hover preview covers the card, but YouTube leaves its anchor on the thumbnail. */
-[data-ytc="dim"]:is(:hover, :has([style*="--ytd-video-preview-anchor"])) > * { opacity: 1; }
+[data-ytc="dim"]:is(:hover, :focus-within, :has([style*="--ytd-video-preview-anchor"])) > * { opacity: 1; }
 [data-ytc="dim"]::before {
   content: attr(data-ytc-why);
   position: absolute; z-index: 3; top: 8px; left: 8px;
@@ -15,19 +15,22 @@
   pointer-events: none;
 }
 
-/* Cards that link to /watch although they are Shorts are found in content.js. */
+/* Cards that link to /watch although they are Shorts are found in content.js.
+   Playlists and history show what the user picked, so Shorts stay there. */
 html[data-ytc-on~="shorts"] {
-  ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2,
-  ytd-reel-shelf-renderer, ytd-reel-item-renderer,
-  ytd-rich-shelf-renderer[is-shorts]:not(:has(a[href^="/watch"])),
-  ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model):not(:has(a[href^="/watch"])),
-  grid-shelf-view-model:has(ytm-shorts-lockup-view-model):not(:has(a[href^="/watch"])),
-  ytd-item-section-renderer[page-subtype="channels"]:has(> #contents > ytd-reel-shelf-renderer),
-  ytd-rich-item-renderer:has(ytm-shorts-lockup-view-model, a#thumbnail[href^="/shorts/"], a.ytLockupViewModelContentImage[href^="/shorts/"]),
-  ytd-video-renderer:has(a#thumbnail[href^="/shorts/"]),
-  ytd-grid-video-renderer:has(a#thumbnail[href^="/shorts/"]),
-  ytd-compact-video-renderer:has(a#thumbnail[href^="/shorts/"]),
-  yt-lockup-view-model:has(a.ytLockupViewModelContentImage[href^="/shorts/"]),
+  :is(
+    ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2,
+    ytd-reel-shelf-renderer, ytd-reel-item-renderer,
+    ytd-rich-shelf-renderer[is-shorts]:not(:has(a[href^="/watch"])),
+    ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model):not(:has(a[href^="/watch"])),
+    grid-shelf-view-model:has(ytm-shorts-lockup-view-model):not(:has(a[href^="/watch"])),
+    ytd-item-section-renderer[page-subtype="channels"]:has(> #contents > ytd-reel-shelf-renderer),
+    ytd-rich-item-renderer:has(ytm-shorts-lockup-view-model, a#thumbnail[href^="/shorts/"], a.ytLockupViewModelContentImage[href^="/shorts/"]),
+    ytd-video-renderer:has(a#thumbnail[href^="/shorts/"]),
+    ytd-grid-video-renderer:has(a#thumbnail[href^="/shorts/"]),
+    ytd-compact-video-renderer:has(a#thumbnail[href^="/shorts/"]),
+    yt-lockup-view-model:has(a.ytLockupViewModelContentImage[href^="/shorts/"])
+  ):not(ytd-browse:is([page-subtype="playlist"], [page-subtype="history"]) *),
   ytd-guide-entry-renderer:has(> a#endpoint[title="Shorts"]),
   ytd-mini-guide-entry-renderer:has(> a#endpoint[href^="/shorts"]),
   yt-tab-shape[tab-title="Shorts"] { display: none !important; }

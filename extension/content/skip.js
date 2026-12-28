@@ -4,13 +4,15 @@
   const root = document.documentElement
   let kinds = []
   let video = '', segments = [], tries = 0, retryAt = 0
+  let visit = 0 // changes with every video, also when the same one comes back
 
   const load = async id => {
     tries++
     retryAt = Infinity
+    const current = visit
     let answer = null
     try { answer = await chrome.runtime.sendMessage({ type: 'segments', id }) } catch { /* the extension was reloaded */ }
-    if (id !== video) return
+    if (current !== visit) return
     if (answer) segments = answer
     else if (tries < 3) retryAt = performance.now() + 15e3
   }
@@ -21,7 +23,7 @@
     if (!player) return
     if (player.classList.contains('ad-showing')) return hideNotice()
     const id = root.getAttribute('data-ytc-video') || ''
-    if (id !== video) { video = id; segments = []; tries = 0; retryAt = 0; hideNotice() }
+    if (id !== video) { video = id; visit++; segments = []; tries = 0; retryAt = 0; hideNotice() }
     if (id && performance.now() >= retryAt) load(id)
     const media = event.target
     const segment = segmentAt(segments, media.currentTime, media.duration, kinds)
@@ -36,6 +38,9 @@
       media.currentTime = from
     })
   }, true)
+
+  // The player is loading something else, so Undo would move the wrong video.
+  document.addEventListener('emptied', event => { if (event.target.closest?.('#movie_player')) hideNotice() }, true)
 
   // --- Notice with an undo button ---------------------------------------------------------------
   let notice = null, timer = 0
@@ -62,6 +67,7 @@
   const read = async () => {
     const s = cleanSettings((await chrome.storage.local.get('settings')).settings)
     kinds = !s.enabled ? [] : [...(s.sponsors ? ['sponsor'] : []), ...(s.selfPromo ? ['selfpromo', 'interaction'] : [])]
+    if (!kinds.length) hideNotice()
   }
   chrome.storage.local.onChanged.addListener(changes => { if (changes.settings) read() })
   read()

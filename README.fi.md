@@ -1,15 +1,24 @@
+<img src="assets/icon.svg" width="64" height="64" alt="">
+
 # Siisti
 
 Selainlisäosa, joka siivoaa YouTuben tietokoneella: ei Shortseja, ei AI-videoita, ei klikkikansikuvia. Se on tehty Bravelle, ja käyttöliittymä on suomeksi ja englanniksi. [In English](README.md)
 
+<img src="assets/popup.png" width="300" alt="Lisäosan valikko, jossa on kytkimet Shortseille, AI-videoille ja etusivulle">
+
 ## Asennus
 
 1. Lataa `siisti.zip` [uusimmasta julkaisusta](https://github.com/djsnabu/siisti/releases/latest) ja pura se pysyvään paikkaan.
-2. Avaa `brave://extensions` ja laita **Kehittäjätila** päälle.
+2. Avaa `brave://extensions` (Chromessa `chrome://extensions`) ja laita **Kehittäjätila** päälle.
 3. Valitse **Lataa pakkaamaton** ja osoita purettu `siisti`-kansio.
 4. Lataa jo auki olevat YouTube-välilehdet uudelleen.
+5. Napsauta osoiterivin vieressä olevaa palapelin palaa ja kiinnitä Siisti näkyviin. Valikko aukeaa kuvakkeesta.
 
-Säilytä kansio, koska selain käyttää lisäosaa siitä. Kun päivität, pura uusi versio vanhan kansion päälle ja paina lisäosan kortissa olevaa päivitysnuolta.
+Säilytä kansio, koska selain käyttää lisäosaa siitä.
+
+**Päivitys:** pura uusi versio vanhan kansion päälle, paina lisäosan kortissa olevaa päivitysnuolta ja lataa YouTube-välilehdet uudelleen. Asetukset säilyvät.
+
+**Poistaminen:** paina lisäosan kortissa **Poista** ja poista kansio. Myös asetukset katoavat, joten vie ne ensin tiedostoon, jos haluat säilyttää ne.
 
 Myös muiden Chromium-selainten, kuten Chromen, pitäisi toimia (versio 128 tai uudempi), mutta Siistiä testataan lähinnä Bravessa. Se ei estä mainoksia: Brave tekee sen itse, ja Chromessa voit käyttää uBlock Origin Litea.
 
@@ -22,12 +31,12 @@ Oletuksena päällä:
 - **Shortsit** katoavat etusivulta, hausta, sivupalkista, kanavilta ja valikosta. Shorts-linkki avautuu tavallisena videona.
 - **AI-videot** piilotetaan, jos YouTube on merkinnyt ne tekoälyllä tehdyiksi, kanava on yhteisön [AiSList](https://github.com/Override92/AiSList)-listalla tai otsikko kertoo sen.
 - **Kansikuvan** tilalle tulee oikea ruutu videosta. Liikkuva esikatselu toimii edelleen, kun viet hiiren videon päälle.
-- **Etusivu:** enintään kaksi videota samalta kanavalta, eikä yhtään vähintään kaksi vuotta vanhaa. Voit muuttaa molempia rajoja.
+- **Etusivu:** enintään kaksi videota samalta kanavalta. Voit muuttaa rajaa.
 - **Sponsoripätkät** ohitetaan videoista, ja ohituksen voi perua. Tiedot tulevat [SponsorBlock](https://sponsor.ajay.app/)-yhteisöltä.
 - **Toisto:** automaattinen toisto menee pois, loppuruudun ehdotukset piilotetaan ja dubatut videot soivat alkuperäisellä kielellä.
-- **Muuta:** YouTuben Kysy-painike, tekoälytiivistelmät, pelit, tuotteet ja ilmoitukset piilotetaan.
+- **Muuta:** YouTuben Kysy-painike, tekoälytiivistelmät, pelit, tuotteet ja bannerit piilotetaan.
 
-Oletuksena pois: tekijän oman mainonnan ohitus, katsottujen videoiden, Mix-soittolistojen, hyllyjen, ehdotusten, kommenttien ja livechatin piilotus sekä HUUTAVIEN otsikoiden rauhoitus.
+Oletuksena pois: vanhojen videoiden piilotus etusivulta, tekijän oman mainonnan ohitus, katsottujen videoiden, Mix-soittolistojen, hyllyjen, ehdotusten, kommenttien ja livechatin piilotus sekä HUUTAVIEN otsikoiden rauhoitus.
 
 Estä kanava napsauttamalla sen videota hiiren oikealla painikkeella. Lisäosan valikko näyttää, mitä sivulta suodatettiin, ja siitä voit sallia kanavan pysyvästi. Estetyt sanat, kanavalistat ja varmuuskopio ovat asetussivulla.
 
@@ -36,18 +45,23 @@ Estä kanava napsauttamalla sen videota hiiren oikealla painikkeella. Lisäosan 
 - AI-video pääsee läpi, jos kukaan ei ole merkinnyt tai listannut sitä. Yhteisön listalla on myös virheitä, joita varten on **Näytä aina**.
 - Livelähetyksistä ei ole valmiita ruutuja, joten niissä näkyy harmaa kuva.
 - Kanavasivuilta, soittolistoilta ja historiasta ei suodateta AI-videoita, koska olet itse avannut ne. Shortsit poistetaan silti kanavasivuilta.
+- Vanhojen videoiden raja lukee YouTuben tekstiä, joten se toimii suomeksi, englanniksi ja yleisimmillä muilla kielillä. Muilla kielillä vanhat videot jäävät näkyviin.
 - YouTube muuttaa sivujaan usein. Jos jokin palaa näkyviin, `extension/content/`-kansion valitsin kaipaa luultavasti päivitystä.
 
 ## Yksityisyys
 
 Lisäosalla ei ole omaa palvelinta. Se tekee itse kolmenlaisia pyyntöjä:
 
-- YouTubelle: ruudulla olevien videoiden tunnisteet, joilla luetaan AI-merkintä. Ne lähtevät ilman evästeitä.
-- GitHubille: AiSList-kanavalistan lataus kerran päivässä. Sinusta ei lähetetä tietoja.
-- SponsorBlockille: viisi ensimmäistä merkkiä katsomasi videon tunnisteen tiivisteestä. Ne sopivat moneen videoon, joten palvelu ei tiedä, mikä niistä oli kyseessä.
+- YouTubelle: ruudulla ja sen lähellä olevien videoiden tunnisteet, joilla luetaan AI-merkintä. Ne lähtevät ilman evästeitä ja sivun osoitetta.
+- GitHubille: AiSList-kanavalistan lataus kerran päivässä.
+- SponsorBlockille: viisi ensimmäistä merkkiä katsomasi videon tunnisteen tiivisteestä. Ne sopivat moneen videoon, joten vastaus koskee niitä kaikkia eikä palvelulle kerrota, mitä niistä katsot.
+
+Palvelut näkevät IP-osoitteesi kuten mikä tahansa verkkosivu.
+
+Siisti tallentaa koneellesi asetuksesi, kanavalistan ja tarkistamiensa videoiden tunnisteet: AI-videot 30 päiväksi ja muut 7 päiväksi. Yksityisissä ikkunoissa näkyneitä videoita ei tallenneta. Kaikki tämä poistuu, kun poistat lisäosan. YouTuben oma sivu voi huomata, että Siisti on käytössä, koska lisäosa muuttaa sivua.
 
 ## Ongelmat ja lisenssi
 
 Ilmoita viasta [GitHubissa](https://github.com/djsnabu/siisti/issues). Kerro, millä sivulla se tapahtui, mikä kieli YouTubessa on ja mitä odotit. Kuvakaappaus auttaa.
 
-Koodin lisenssi on [MIT](LICENSE). AiSListin tietojen lisenssi on CC BY-NC 4.0 ja SponsorBlockin CC BY-NC-SA 4.0. Siisti on itsenäinen projekti, eikä sillä ole yhteyttä YouTubeen, Googleen, Braveen, AiSListiin tai SponsorBlockiin.
+Koodin lisenssi on [MIT](LICENSE). AiSListin tietojen lisenssi on CC BY-NC 4.0. Tiedot ladataan käytön aikana, eivätkä ne ole mukana tässä. SponsorBlockin tietojen lisenssi on CC BY-NC-SA 4.0, ja ne tulevat osoitteesta https://sponsor.ajay.app/. Siisti on itsenäinen projekti, eikä sillä ole yhteyttä YouTubeen, Googleen, Braveen, AiSListiin tai SponsorBlockiin.

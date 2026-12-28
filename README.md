@@ -11,11 +11,16 @@ It is made for Brave, and the interface is in English and Finnish. [Ohjeet suome
 ## Install
 
 1. Download `siisti.zip` from the [latest release](https://github.com/djsnabu/siisti/releases/latest) and extract it somewhere permanent.
-2. Open `brave://extensions` and turn on **Developer mode**.
+2. Open `brave://extensions` (in Chrome `chrome://extensions`) and turn on **Developer mode**.
 3. Choose **Load unpacked** and pick the extracted `siisti` folder.
 4. Reload any YouTube tabs that were already open.
+5. Click the puzzle piece next to the address bar and pin Siisti. Its menu opens from the icon.
 
-Keep the folder: the browser runs the extension from it. To update, extract the new version over the old folder and press the reload arrow on the extension's card.
+Keep the folder: the browser runs the extension from it.
+
+**Update:** extract the new version over the old folder, press the reload arrow on the extension's card and reload your YouTube tabs. Your settings stay.
+
+**Remove:** press **Remove** on the extension's card and delete the folder. This also deletes the settings, so export a backup first if you want to keep them.
 
 Other Chromium browsers, such as Chrome, should work too (version 128 or newer), but Siisti is tested mainly in Brave. It does not block ads: Brave does that itself, and in Chrome you can use uBlock Origin Lite.
 
@@ -28,12 +33,12 @@ On by default:
 - **Shorts** disappear from Home, search, the sidebar, channels and the menu. A Shorts link opens as a normal video.
 - **AI videos** are hidden when YouTube has labelled them as AI, when the channel is on the community list [AiSList](https://github.com/Override92/AiSList), or when the title says so.
 - **Thumbnails** are replaced with a real frame from the video. The moving preview still plays when you point at a video.
-- **Home page:** at most two videos from one channel, and nothing that is two years old or older. You can change both limits.
+- **Home page:** at most two videos from one channel. You can change the limit.
 - **Sponsor segments** in videos are skipped, with an Undo button. The data comes from the [SponsorBlock](https://sponsor.ajay.app/) community.
 - **Playback:** autoplay goes off, end screen suggestions are hidden, and dubbed videos play in their original language.
-- **Extras:** YouTube's Ask button and AI summaries, games, products and notices are hidden.
+- **Extras:** YouTube's Ask button and AI summaries, games, products and banners are hidden.
 
-Off by default: skipping self-promotion, hiding watched videos, Mix playlists, shelves, suggestions, comments and live chat, and calming down SHOUTING titles.
+Off by default: hiding old videos on the home page, skipping self-promotion, hiding watched videos, Mix playlists, shelves, suggestions, comments and live chat, and calming down SHOUTING titles.
 
 Right-click a video to block its channel. The popup lists what was filtered on the page and lets you always show a channel. Blocked words, the channel lists and backup are on the settings page.
 
@@ -42,15 +47,20 @@ Right-click a video to block its channel. The popup lists what was filtered on t
 - AI videos that nobody has labelled or listed get through. The community list also has mistakes; use **Always show** for those.
 - Live streams have no frames to show, so they get a grey image.
 - Channel pages, playlists and history are not filtered for AI, because you chose to open them. Shorts are still removed from channel pages.
+- The age limit reads YouTube's text, so it works in English, Finnish and the most common other languages. In the rest, old videos stay visible.
 - YouTube changes its pages often. If something reappears, a selector in `extension/content/` probably needs updating.
 
 ## Privacy
 
 There is no server behind this extension. It makes three kinds of requests of its own:
 
-- To YouTube: the ids of the videos on your screen, to read their AI label. Sent without cookies.
-- To GitHub: a daily download of the AiSList channel list. Nothing about you is sent.
-- To SponsorBlock: the first five characters of the hashed id of the video you are watching. They match many videos, so the service cannot tell which one it was.
+- To YouTube: the ids of the videos on and near your screen, to read their AI label. Sent without cookies or the page address.
+- To GitHub: a daily download of the AiSList channel list.
+- To SponsorBlock: the first five characters of the hashed id of the video you are watching. They match many videos, so the answer covers all of them and the service is not told which one you watch.
+
+Like any website, these services see your IP address.
+
+On your computer, Siisti stores your settings, the channel list and the ids of the videos it has checked: AI videos for 30 days, others for 7. Videos seen in private windows are not stored. Removing the extension deletes all of this. YouTube's own page can notice that Siisti is in use, because it changes the page.
 
 ## Reporting a problem
 
@@ -61,7 +71,7 @@ Open an [issue](https://github.com/djsnabu/siisti/issues) and say which page it 
 There is no build step. `tools/build-rules.mjs` writes the thumbnail rules in `extension/rules/`.
 
 ```sh
-node --test tests/logic.test.js
+node --test tests/*.test.js
 node tools/build-rules.mjs
 ```
 

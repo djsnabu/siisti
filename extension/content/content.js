@@ -37,19 +37,20 @@
     const id = link && videoId(link.getAttribute('href'))
     if (!id) return null
     const infoEl = card.hasAttribute('data-ytc-info') ? card : card.querySelector('[data-ytc-info]')
+    const href = link.getAttribute('href')
     let info = infoEl && attempt(() => JSON.parse(infoEl.getAttribute('data-ytc-info')))
     const collection = info && !['VIDEO', 'SHORT', ''].includes(info.type)
     // YouTube reuses elements, so data that belongs to the previous video must not be used.
-    if (info && !collection && info.v !== id) info = null
+    if (info && (collection ? !href.includes(info.v) : info.v !== id)) info = null
     const titleEl = card.querySelector('#video-title, h3 a, h3')
     return {
       id,
       title: titleEl ? textOf(titleEl) : '',
       channels: info?.channels || [],
       name: info?.name || '',
-      type: info?.type || '',
+      type: shortId(href) ? 'SHORT' : info?.type || '',
       years: Math.max(0, ...(info?.meta || []).map(ageInYears)),
-      collection: !!collection,
+      collection: !!info && !!collection,
       ready: !!info,
     }
   }
@@ -223,16 +224,22 @@
   const queue = new Set() // waiting for a check
   const fetching = new Set()
   const failures = new Map() // video id -> failed checks
+  const retryAt = new Map() // video id -> when an unanswered check may be tried again
   let pausedUntil = 0
+  let listVersion = 0
+  let factsSince = Date.now()
+  const forget = () => { labels.clear(); listed.clear(); failures.clear(); retryAt.clear(); factsSince = Date.now() }
   const ask = async (videos, channels) => {
-    const v = Date.now() < pausedUntil ? [] : [...videos].filter(id => !asked.has(id) && !queue.has(id) && !fetching.has(id))
+    const now = Date.now()
+    const v = now < pausedUntil ? [] : [...videos].filter(id => !asked.has(id) && !queue.has(id) && !fetching.has(id) && !(retryAt.get(id) > now))
     const c = [...channels].filter(id => !asked.has(id))
     if (!v.length && !c.length) return
     for (const id of [...v, ...c]) asked.add(id)
+    const version = listVersion
     const answer = await send({ type: 'lookup', videos: v, channels: c })
     for (const id of [...v, ...c]) asked.delete(id)
     if (!answer) return
-    for (const id of c) listed.set(id, answer.listed.includes(id))
+    if (version === listVersion) for (const id of c) listed.set(id, answer.listed.includes(id))
     for (const id of v) {
       if (id in answer.labels) labels.set(id, answer.labels[id])
       else queue.add(id)
@@ -294,13 +301,18 @@
         let label = null, failed = false
         try { label = await fetchLabel(id) } catch { failed = true } finally { fetching.delete(id) }
         if (label === undefined) break
-        if (failed) {
+        if (label === null) {
+          // No answer, or one that does not tell: try soon at first, then rarely.
           const count = (failures.get(id) || 0) + 1
           failures.set(id, count)
-          if (count < 3) { setTimeout(schedule, 5000); await sleep(1000); continue }
+          const soon = failed && count < 3
+          retryAt.set(id, Date.now() + (soon ? 4000 : SLOW))
+          if (soon) setTimeout(schedule, 5000)
+          await sleep(soon ? 1000 : 250)
+          continue
         }
         labels.set(id, label)
-        if (label !== null) send({ type: 'label', id, ai: label })
+        send({ type: 'label', id, ai: label })
         if (label) schedule()
         await sleep(250)
       }
@@ -367,12 +379,15 @@
   }
 
   // --- Settings -------------------------------------------------------------------------------
+  const SHARED = ['shorts', 'endscreen', 'originalAudio', 'ytAi', 'promos', 'mixes', 'homeShelves', 'searchShelves', 'related', 'comments', 'liveChat']
   const applySettings = () => {
     YTC.setLanguage(settings.lang)
-    const on = !settings.enabled ? [] : Object.keys(settings).filter(k => settings[k] === true && k !== 'enabled')
+    // The page can read this attribute, so it names only what clean.css and bridge.js need.
+    const on = !settings.enabled ? [] : SHARED.filter(k => settings[k] === true)
     if (settings.enabled && settings.thumbs !== 'off') on.push('thumbs')
     root.setAttribute('data-ytc-on', on.join(' '))
     hiddenHere.clear()
+    queue.clear() // checks left over from before the change are asked for again
     if (settings.enabled) return runScan()
     for (const el of document.querySelectorAll('[data-ytc], [data-ytc-empty], [data-ytc-full]')) {
       mark(el, null, null)
@@ -392,7 +407,7 @@
     applySettings()
   }
   chrome.storage.local.onChanged.addListener(changes => {
-    if (changes.listIds) { listed.clear(); schedule() }
+    if (changes.listIds) { listVersion++; listed.clear(); schedule() }
     if (KEYS.some(k => k in changes)) load()
   })
 
@@ -401,18 +416,30 @@
     document.dispatchEvent(new CustomEvent('ytc-page'))
     return attempt(() => JSON.parse(root.getAttribute('data-ytc-page'))) || null
   }
+  // The queue next to a playlist video is not filtered, but its videos can be blocked from the menu.
+  const MENU_CARDS = `${CARDS}, ytd-playlist-panel-video-renderer`
+  const NOT_THIS_CHANNEL = `${SHORTS_CARD}, ytd-comments, a[href^="/watch"], a[href^="/shorts/"]`
   let menuTarget = null
   document.addEventListener('contextmenu', event => {
     // The hover preview lies on top of the card, so look at everything under the pointer.
-    const card = document.elementsFromPoint(event.clientX, event.clientY).map(el => el.closest(CARDS)).find(Boolean)
-    const item = card && readCard(outerCard(card))
-    // A card without a channel, such as a mix, must not fall back to the page's channel.
-    menuTarget = !card ? null : item?.channels.length ? { id: item.channels[0], name: item.name || item.channels[0] } : {}
+    const under = document.elementsFromPoint(event.clientX, event.clientY)
+    const found = under.map(el => el.closest(MENU_CARDS)).find(Boolean)
+    const card = found && outerCard(found)
+    card?.dispatchEvent(new CustomEvent('ytc-annotate', { bubbles: true, detail: MENU_CARDS }))
+    const item = card && readCard(card)
+    // Something that belongs to an unknown channel, such as a mix or a comment, must not fall back
+    // to the channel of the page.
+    menuTarget = item?.channels.length ? { id: item.channels[0], name: item.name || item.channels[0] }
+      : card || under.some(el => el.closest(NOT_THIS_CHANNEL)) ? {} : null
   }, true)
   chrome.runtime.onMessage.addListener((message, sender, reply) => {
     if (message.type === 'page') reply({ channel: pageChannel(), hidden: [...hiddenHere.values()] })
     if (message.type === 'menuChannel') reply(menuTarget ?? pageChannel())
   })
+
+  // A tab can stay open for weeks: ask again now and then, and as soon as the connection is back.
+  setInterval(() => { if (Date.now() - factsSince > 864e5) { forget(); schedule() } }, 3600e3)
+  window.addEventListener('online', () => { failures.clear(); retryAt.clear(); pausedUntil = 0; schedule() })
 
   // --- Start ----------------------------------------------------------------------------------
   new MutationObserver(records => {

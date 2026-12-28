@@ -28,8 +28,7 @@ const ruleset = list => list.map(([regexFilter, redirect, responseHeaders], i) =
   condition: {
     regexFilter,
     resourceTypes: ['image'],
-    initiatorDomains: ['youtube.com'],
-    excludedInitiatorDomains: ['studio.youtube.com', 'music.youtube.com'],
+    initiatorDomains: ['www.youtube.com'],
     ...(responseHeaders && { responseHeaders }),
   },
 }))

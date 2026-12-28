@@ -2,14 +2,17 @@
 <html>
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
   <title>Siisti</title>
   <link rel="stylesheet" href="ui.css">
 </head>
 <body class="popup">
   <div class="top">
     <h1><label for="enabled">Siisti</label></h1>
+    <button id="options" data-text="popup.options"></button>
     <input type="checkbox" id="enabled">
   </div>
+  <p id="paused" role="status" class="muted" data-text="main.paused" hidden></p>
 
   <div id="notice" role="status">
     <section id="reload" hidden>
@@ -31,8 +34,6 @@
   </details>
 
   <div class="settings"></div>
-
-  <section><button id="options" data-text="popup.options"></button></section>
 
   <script src="../lib/i18n.js"></script>
   <script src="../lib/settings.js"></script>

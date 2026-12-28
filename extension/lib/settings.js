@@ -9,7 +9,7 @@ const YTC_MENU = (value, ...options) => ({ value, options })
 YTC.GROUPS = {
   shorts: { shorts: true, shortsRedirect: true },
   ai: { aiLabel: true, aiList: true, aiTitle: true, aiAction: YTC_MENU('hide', 'hide', 'dim') },
-  home: { channelLimit: YTC_MENU('2', '1', '2', '3', '5', 'off'), maxAge: YTC_MENU('2', '1', '2', '5', 'off'), homeShelves: false },
+  home: { channelLimit: YTC_MENU('2', '1', '2', '3', '5', 'off'), maxAge: YTC_MENU('off', '1', '2', '5', 'off'), homeShelves: false },
   thumbs: { thumbs: YTC_MENU('frame2', 'frame1', 'frame2', 'frame3', 'blank', 'off'), calmTitles: false },
   playback: { sponsors: true, selfPromo: false, autoplayOff: true, endscreen: true, originalAudio: true },
   more: {
@@ -42,5 +42,22 @@ YTC.cleanChannels = raw => {
 
 YTC.cleanKeywords = raw => [...new Set((Array.isArray(raw) ? raw : [])
   .filter(w => typeof w === 'string').map(w => w.trim().slice(0, 100)).filter(w => /[\p{L}\p{N}]/u.test(w)))]
+
+// A complete backup, or null. Channels on both lists stay blocked.
+YTC.readBackup = data => {
+  const lists = [data?.blocked, data?.allowed, data?.keywords]
+  if (!['siisti', 'youtube-clean'].includes(data?.app) || !data.settings || typeof data.settings !== 'object' || !lists.every(Array.isArray)) return null
+  const blocked = YTC.cleanChannels(data.blocked)
+  return {
+    settings: YTC.cleanSettings(data.settings),
+    blocked,
+    allowed: YTC.cleanChannels(data.allowed).filter(c => !blocked.some(b => b.id === c.id)),
+    keywords: YTC.cleanKeywords(data.keywords),
+  }
+}
+
+// Reading, changing and writing back must not overlap between the popup, the settings page and
+// the service worker. The lock is shared by all of them.
+YTC.locked = task => navigator.locks.request('siisti', task)
 
 if (typeof module !== 'undefined') module.exports = YTC

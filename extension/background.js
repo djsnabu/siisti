@@ -52,25 +52,32 @@ const updateListIfDue = async () => {
 }
 
 // --- Remembered AI labels ---------------------------------------------------------------------
-// One storage key per day, so old answers expire by deleting whole keys.
+// One storage key per day, so old answers can be dropped by day.
 // Raise the version if YouTube changes the label's format and stored answers become wrong.
 const PREFIX = 'labels1:'
 const DAY = 864e5
 const KEEP_AI = 30, KEEP_CLEAN = 7 // a label can be added to a video later
 const dayKey = t => PREFIX + new Date(t).toISOString().slice(0, 10)
 let labelsPromise = null
-const loadLabels = async () => {
+const labelDays = async () => {
   const all = await store.get(null)
-  const map = new Map(), old = []
-  for (const key of Object.keys(all).filter(k => k.startsWith('labels')).sort()) {
+  return Object.keys(all).filter(k => k.startsWith('labels')).sort().map(key => {
     const age = key.startsWith(PREFIX) ? (Date.now() - Date.parse(key.slice(PREFIX.length))) / DAY : Infinity
-    if (!(age < KEEP_AI)) { old.push(key); continue }
-    for (const [id, ai] of Object.entries(all[key])) if (ai || age < KEEP_CLEAN) map.set(id, !!ai)
-  }
-  if (old.length) await store.remove(old)
-  return map
+    const kept = age < KEEP_AI ? Object.entries(all[key]).filter(([, ai]) => ai || age < KEEP_CLEAN) : []
+    return { key, kept, stale: kept.length < Object.keys(all[key]).length }
+  })
 }
-const getLabels = () => (labelsPromise ??= loadLabels())
+const loadLabels = async () => new Map((await labelDays()).flatMap(day => day.kept.map(([id, ai]) => [id, !!ai])))
+// A failed read is forgotten, so the next lookup tries again and the channel list works meanwhile.
+const getLabels = () => (labelsPromise ??= loadLabels().catch(() => { labelsPromise = null; return new Map() }))
+const pruneLabels = async () => {
+  for (const { key, kept, stale } of await labelDays()) {
+    if (!stale) continue
+    if (kept.length) await store.set({ [key]: Object.fromEntries(kept) })
+    else await store.remove(key)
+  }
+  labelsPromise = null
+}
 
 let unsaved = {}, saving = Promise.resolve()
 const saveLabel = (id, ai) => {
@@ -86,7 +93,7 @@ const saveLabel = (id, ai) => {
 }
 
 // --- Sponsor segments --------------------------------------------------------------------------
-// Only the first characters of the id's hash are sent, so the service cannot tell which video it was.
+// Only the first characters of the id's hash are sent, which fit many videos.
 const fetchSegments = async id => {
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id)))
   const prefix = [...hash.slice(0, 3)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 5)
@@ -130,19 +137,27 @@ const syncMenu = async () => {
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const channel = await chrome.tabs.sendMessage(tab.id, { type: 'menuChannel' }).catch(() => null)
   if (!CHANNEL.test(channel?.id)) return
-  const { blocked, allowed } = await store.get(['blocked', 'allowed'])
-  await store.set({
-    blocked: YTC.cleanChannels([...(blocked || []), channel]),
-    allowed: YTC.cleanChannels(allowed).filter(c => c.id !== channel.id),
+  await YTC.locked(async () => {
+    const { blocked, allowed } = await store.get(['blocked', 'allowed'])
+    await store.set({
+      blocked: YTC.cleanChannels([...(blocked || []), channel]),
+      allowed: YTC.cleanChannels(allowed).filter(c => c.id !== channel.id),
+    })
   })
 })
 
 // --- Lifecycle --------------------------------------------------------------------------------
-const start = async () => {
-  await syncMenu() // the browser language may have changed
-  await syncRules() // an update resets the rulesets to the manifest defaults
-  await chrome.alarms.create('list', { periodInMinutes: 60 })
-  await updateListIfDue()
+// Each task on its own, so that one failure does not stop the others. The hourly alarm repeats them.
+const attempt = task => task().catch(e => console.warn('Siisti:', task.name, e))
+const upkeep = () => {
+  attempt(syncRules) // an update resets the rulesets to the manifest defaults
+  attempt(pruneLabels)
+  attempt(updateListIfDue)
+}
+const start = () => {
+  chrome.alarms.create('list', { periodInMinutes: 60 })
+  attempt(syncMenu) // the browser language may have changed
+  upkeep()
 }
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => chrome.contextMenus.create({
@@ -152,10 +167,10 @@ chrome.runtime.onInstalled.addListener(() => {
   start()
 })
 chrome.runtime.onStartup.addListener(start)
-chrome.alarms.onAlarm.addListener(updateListIfDue)
+chrome.alarms.onAlarm.addListener(upkeep)
 store.onChanged.addListener(changes => {
   if (!changes.settings) return
-  syncRules()
-  syncMenu()
-  updateListIfDue()
+  attempt(syncRules)
+  attempt(syncMenu)
+  attempt(updateListIfDue)
 })

@@ -1,0 +1,80 @@
+// Runs background.js with a stubbed browser. Run: node --test tests/worker.test.js
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path')
+const DIR = path.join(__dirname, '../extension')
+const DAY = 864e5
+
+const startWorker = ({ data = {}, fail = {} } = {}) => {
+  const on = {}, calls = []
+  const event = name => ({ addListener: f => { on[name] = f } })
+  const local = {
+    get: async keys => {
+      if (fail.get?.()) throw new Error('read failed')
+      const all = structuredClone(data)
+      return keys === null ? all : Object.fromEntries([keys].flat().filter(k => k in all).map(k => [k, all[k]]))
+    },
+    set: async o => { Object.assign(data, structuredClone(o)) },
+    remove: async keys => { for (const k of [keys].flat()) delete data[k] },
+    onChanged: event('changed'),
+  }
+  const chrome = {
+    storage: { local },
+    i18n: { getUILanguage: () => 'en' },
+    runtime: { onMessage: event('message'), onInstalled: event('installed'), onStartup: event('startup'), getPlatformInfo() {} },
+    alarms: { create: async () => { calls.push('alarm') }, onAlarm: event('alarm') },
+    contextMenus: { onClicked: event('menu'), update: async () => {}, removeAll() {}, create() {} },
+    declarativeNetRequest: { updateEnabledRulesets: async () => { if (fail.rules) throw new Error('rules failed') } },
+    tabs: {},
+  }
+  const world = vm.createContext({
+    chrome, console: { warn() {} }, setInterval: () => 0, clearInterval() {}, structuredClone, URLSearchParams, AbortSignal, TextEncoder, crypto,
+    navigator: { locks: { request: async (name, task) => task() } },
+    fetch: async url => { calls.push(url); return { ok: true, status: 200, headers: new Map(), text: async () => Array.from({ length: 1500 }, (_, i) => 'UC' + String(i).padStart(22, '0')).join('\n') } },
+  })
+  world.importScripts = (...files) => { for (const f of files) vm.runInContext(fs.readFileSync(path.join(DIR, f), 'utf8'), world) }
+  vm.runInContext(fs.readFileSync(path.join(DIR, 'background.js'), 'utf8'), world)
+  const ask = message => new Promise(reply => on.message(message, {}, reply))
+  return { on, calls, data, ask }
+}
+const settle = () => new Promise(r => setTimeout(r, 30))
+const day = ago => 'labels1:' + new Date(Date.now() - ago * DAY).toISOString().slice(0, 10)
+
+test('the hourly alarm drops old labels even when Siisti is switched off', async () => {
+  const w = startWorker({ data: {
+    settings: { enabled: false },
+    [day(1)]: { aaaaaaaaaaa: 0, bbbbbbbbbbb: 1 },
+    [day(9)]: { ccccccccccc: 0, ddddddddddd: 1 },
+    [day(10)]: { eeeeeeeeeee: 0 },
+    [day(32)]: { fffffffffff: 1 },
+  } })
+  w.on.alarm()
+  await settle()
+  assert.deepEqual(w.data[day(1)], { aaaaaaaaaaa: 0, bbbbbbbbbbb: 1 })
+  assert.deepEqual(w.data[day(9)], { ddddddddddd: 1 })
+  assert.ok(!(day(10) in w.data) && !(day(32) in w.data))
+  assert.ok(!w.calls.some(c => c.startsWith('http')), 'nothing is downloaded while switched off')
+})
+
+test('one failing task does not stop the others at start', async () => {
+  const w = startWorker({ fail: { rules: true } })
+  w.on.startup()
+  await settle()
+  assert.ok(w.calls.includes('alarm'))
+  assert.equal(w.data.listMeta.count, 1500)
+})
+
+test('a failed read of the labels is tried again and does not stop the channel list', async () => {
+  let failures = 0
+  const w = startWorker({ data: { [day(0)]: { aaaaaaaaaaa: 1 } } })
+  w.on.startup()
+  await settle()
+  const listed = 'UC' + '0'.repeat(22)
+  assert.deepEqual([...(await w.ask({ type: 'lookup', videos: ['aaaaaaaaaaa'], channels: [listed, 'UC' + 'z'.repeat(22)] })).listed], [listed])
+
+  const broken = startWorker({ data: w.data, fail: { get: () => failures++ === 0 } })
+  const first = await broken.ask({ type: 'lookup', videos: ['aaaaaaaaaaa'], channels: [listed] })
+  assert.deepEqual([...first.listed], [listed])
+  const second = await broken.ask({ type: 'lookup', videos: ['aaaaaaaaaaa'], channels: [] })
+  assert.equal(second.labels.aaaaaaaaaaa, true)
+})

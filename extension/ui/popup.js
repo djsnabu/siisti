@@ -10,7 +10,13 @@ const showChannel = async () => {
   box.querySelector('.name').textContent = channel.name
   const button = box.querySelector('button')
   button.textContent = t(isBlocked ? 'popup.unblock' : 'popup.block')
-  button.onclick = async () => { await setChannel(channel, isBlocked ? null : 'blocked'); showChannel() }
+  button.setAttribute('aria-label', `${button.textContent}: ${channel.name}`)
+  button.onclick = async () => {
+    await setChannel(channel, isBlocked ? null : 'blocked')
+    for (const item of page.hidden) if (item.channel === channel.id) item.allowed = false
+    await showChannel()
+    showHidden()
+  }
 }
 
 const showHidden = () => {
@@ -23,14 +29,20 @@ const showHidden = () => {
       el('div', { className: 'name', textContent: item.title || item.id, title: item.title }),
       el('div', { className: 'name muted small', textContent: [t('why.' + item.why), item.name].filter(Boolean).join(' · ') })))
     if (item.channel) {
-      const done = () => el('span', { className: 'muted small', textContent: t('popup.allowed') })
-      const button = el('button', { textContent: t('popup.always'), title: t('popup.alwaysChannel', item.name) })
+      if (item.allowed) {
+        li.append(el('span', { className: 'muted small', textContent: t('popup.allowed') }))
+        return li
+      }
+      const label = t('popup.alwaysChannel', item.name || item.channel)
+      const button = el('button', { textContent: t('popup.always'), title: label })
+      button.setAttribute('aria-label', label)
       button.onclick = async () => {
         await setChannel({ id: item.channel, name: item.name }, 'allowed')
-        item.allowed = true
-        button.replaceWith(done())
+        for (const other of hidden) if (other.channel === item.channel) other.allowed = true
+        await showChannel()
+        showHidden()
       }
-      li.append(item.allowed ? done() : button)
+      li.append(button)
     }
     return li
   }))
@@ -43,16 +55,20 @@ const show = async () => {
 }
 const askPage = async () => { page = tab && await chrome.tabs.sendMessage(tab.id, { type: 'page' }).catch(() => null) }
 const showReload = text => {
-  $('reload').querySelector('span').textContent = t(text)
+  const span = $('reload').querySelector('span')
+  span.dataset.text = text // so that a language change translates it too
+  span.textContent = t(text)
   $('reload').hidden = false
 }
 const changed = async key => {
   if (key === 'lang') await show()
   if (!page) return
-  if (key === 'thumbs' || key === 'enabled') showReload('popup.reload')
+  if (key === 'thumbs' || (key === 'enabled' && (await readSettings()).thumbs !== 'off')) showReload('popup.reload')
   // Give the page a moment to filter again before asking what is hidden.
   await new Promise(r => setTimeout(r, 250))
+  const allowed = new Set((page.hidden || []).filter(i => i.allowed).map(i => i.channel))
   await askPage()
+  for (const item of page?.hidden || []) item.allowed = allowed.has(item.channel)
   showHidden()
 }
 

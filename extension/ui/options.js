@@ -33,9 +33,13 @@ const showLists = async () => {
   showChannels('allowed', YTC.cleanChannels(s.allowed))
   showList(s.listMeta)
 }
-const showKeywords = async () => { $('keywords').value = YTC.cleanKeywords((await store.get('keywords')).keywords).join('\n') }
+let savedWords = ''
+const showKeywords = async () => {
+  savedWords = YTC.cleanKeywords((await store.get('keywords')).keywords).join('\n')
+  $('keywords').value = savedWords
+}
 const show = async () => {
-  await showSettings(key => { if (key === 'lang') show() })
+  await showSettings(() => {}) // the storage listener below reacts to changes from any page
   $('keywordStatus').textContent = ''
   $('backupStatus').textContent = ''
   await showLists()
@@ -50,10 +54,14 @@ $('keywords').oninput = () => { $('keywordStatus').textContent = '' }
 
 $('updateList').onclick = async () => {
   $('updateList').disabled = true
+  $('listStatus').classList.remove('error')
   $('listStatus').textContent = t('options.updating')
-  await chrome.runtime.sendMessage({ type: 'updateList' })
-  await showLists()
-  $('updateList').disabled = false
+  try {
+    await chrome.runtime.sendMessage({ type: 'updateList' }).catch(() => {})
+    await showLists()
+  } finally {
+    $('updateList').disabled = false
+  }
 }
 
 $('export').onclick = async () => {
@@ -63,26 +71,38 @@ $('export').onclick = async () => {
 }
 $('import').onclick = () => $('file').click()
 $('file').onchange = async () => {
-  let message = 'options.imported'
-  try {
-    const data = JSON.parse(await $('file').files[0].text())
-    if (!['siisti', 'youtube-clean'].includes(data?.app)) throw new Error()
-    await store.set(clean(data))
-    await show()
-    await showKeywords()
-  } catch {
-    message = 'options.importError'
-  }
-  $('backupStatus').textContent = t(message)
+  const text = await $('file').files[0].text().catch(() => '')
   $('file').value = ''
+  let backup = null
+  try { backup = YTC.readBackup(JSON.parse(text)) } catch { /* not JSON */ }
+  if (!backup) { $('backupStatus').textContent = t('options.importError'); return }
+  try {
+    await YTC.locked(() => store.set(backup))
+  } catch {
+    $('backupStatus').textContent = t('options.saveError')
+    return
+  }
+  await show()
+  await showKeywords()
+  $('backupStatus').textContent = t('options.imported')
 }
 
 store.onChanged.addListener(changes => {
   if (changes.blocked || changes.allowed || changes.listMeta) showLists()
+  if (changes.keywords) {
+    // Words being typed here are kept; saving them then replaces the other change.
+    if ($('keywords').value === savedWords) showKeywords()
+    else if (YTC.cleanKeywords(changes.keywords.newValue).join('\n') !== YTC.cleanKeywords($('keywords').value.split('\n')).join('\n')) {
+      $('keywordStatus').textContent = t('options.wordsChanged')
+    }
+  }
   if (!changes.settings) return
   // The popup may have changed something. Only the values are updated, so focus stays put.
   const now = YTC.cleanSettings(changes.settings.newValue)
+  const before = YTC.locale()
+  if (YTC.setLanguage(now.lang) !== before) return show()
   $('enabled').checked = now.enabled
+  $('paused').hidden = now.enabled
   for (const [key, value] of Object.entries(now)) {
     const input = $('set-' + key)
     if (input) input[typeof value === 'boolean' ? 'checked' : 'value'] = value

@@ -10,10 +10,7 @@ const el = (tag, props = {}, ...children) => {
 }
 
 const readSettings = async () => YTC.cleanSettings((await store.get('settings')).settings)
-// One at a time, so that two quick changes cannot overwrite each other.
-let writing = Promise.resolve()
-const changeSetting = (key, value) => (writing = writing.catch(() => {})
-  .then(async () => store.set({ settings: { ...(await readSettings()), [key]: value } })))
+const changeSetting = (key, value) => YTC.locked(async () => store.set({ settings: { ...(await readSettings()), [key]: value } }))
 
 const settingRow = (key, kind, value, onChange) => {
   const id = 'set-' + key, text = 'set.' + key
@@ -39,19 +36,28 @@ const showSettings = async onChange => {
   document.documentElement.lang = YTC.setLanguage(settings.lang)
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t(node.dataset.text)
   $('enabled').checked = settings.enabled
+  $('enabled').setAttribute('aria-label', t('main.switch'))
+  $('paused').hidden = settings.enabled
   $('enabled').onchange = async () => {
     await changeSetting('enabled', $('enabled').checked)
+    $('paused').hidden = $('enabled').checked
     onChange('enabled')
   }
   const focused = document.activeElement?.id
-  document.querySelector('.settings').replaceChildren(...Object.entries(YTC.GROUPS).map(([group, items]) =>
-    el('section', {}, el('h2', { textContent: t('group.' + group) }),
-      ...Object.entries(items).map(([key, kind]) => settingRow(key, kind, settings[key], onChange)))))
+  const open = [...document.querySelectorAll('.settings details[open]')].map(d => d.id)
+  document.querySelector('.settings').replaceChildren(...Object.entries(YTC.GROUPS).map(([group, items]) => {
+    const rows = Object.entries(items).map(([key, kind]) => settingRow(key, kind, settings[key], onChange))
+    const id = 'group-' + group
+    // The popup is short, so the groups that are needed least start closed there.
+    return document.body.classList.contains('popup') && ['more', 'language'].includes(group)
+      ? el('details', { id, open: open.includes(id) }, el('summary', { textContent: t('group.' + group) }), ...rows)
+      : el('section', { id }, el('h2', { textContent: t('group.' + group) }), ...rows)
+  }))
   if (focused) $(focused)?.focus()
 }
 
 // A channel is on at most one of the two lists.
-const setChannel = async (channel, list) => {
+const setChannel = (channel, list) => YTC.locked(async () => {
   const now = await store.get(['blocked', 'allowed'])
   const next = {}
   for (const key of ['blocked', 'allowed']) {
@@ -59,4 +65,4 @@ const setChannel = async (channel, list) => {
     next[key] = key === list ? YTC.cleanChannels([...rest, channel]) : rest
   }
   await store.set(next)
-}
+})

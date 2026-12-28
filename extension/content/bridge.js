@@ -71,10 +71,12 @@
     for (const card of cards) {
       attempt(() => {
         const data = rawData(card)
-        if (!data || seen.get(card) === data) return
+        if (!data) return
+        const before = seen.get(card), id = data.contentId || data.videoId
+        if (before?.data === data && before.id === id) return
         const info = describe(data)
         if (!info) return
-        seen.set(card, data)
+        seen.set(card, { data, id })
         card.setAttribute('data-ytc-info', JSON.stringify(info))
       })
     }
@@ -111,7 +113,7 @@
   let video = '', heldSince = null, settled = false, menu = null
 
   const checkAudio = () => {
-    if (!isOn('originalAudio')) return
+    if (!isOn('originalAudio')) { video = ''; return } // start over if it is switched on again
     const player = document.getElementById('movie_player')
     if (!player?.getAvailableAudioTracks) return
     const id = player.getVideoData?.().video_id
