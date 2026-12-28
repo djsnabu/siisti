@@ -67,6 +67,9 @@ ul.items li > div { min-width: 0; }
 
 .options { max-width: 640px; margin: 0 auto; padding: 32px 20px 64px; }
 .options .top { padding-bottom: 18px; }
+.welcome .top { justify-content: flex-start; }
+.welcome section { margin-top: 18px; }
+.welcome .settings { margin-top: 8px; }
 .options h1 { font-size: 22px; }
 .options h2 { font-size: 15px; }
 .options section { padding: 18px 0; }

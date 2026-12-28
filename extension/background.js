@@ -23,20 +23,22 @@ let updating = null
 const updateList = manual => (updating ??= fetchList(manual).finally(() => { updating = null }))
 const fetchList = async manual => {
   const { listMeta: old = {} } = await store.get('listMeta')
-  const have = YTC.packedCount(await getList())
+  const before = await getList()
+  const have = YTC.packedCount(before)
   const now = Date.now()
   // The browser stops an idle worker after 30 seconds, even in the middle of a slow download.
   const awake = setInterval(() => chrome.runtime.getPlatformInfo(), 20e3)
   try {
-    const res = await fetch(LIST_URL, { credentials: 'omit', signal: AbortSignal.timeout(5 * 60e3), headers: have && old.etag ? { 'if-none-match': old.etag } : {} })
-    if (res.status === 304) return await store.set({ listMeta: { ...old, checked: now, error: null } })
+    // no-cache lets the browser ask whether its copy is still valid, so an unchanged list is not sent again.
+    const res = await fetch(LIST_URL, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-cache', signal: AbortSignal.timeout(5 * 60e3) })
     if (!res.ok) throw { code: 'network', detail: 'HTTP ' + res.status }
     const ids = YTC.packIds(await res.text())
     const count = YTC.packedCount(ids)
     if (count < 1000) throw { code: 'badList' }
     // A sudden drop is more likely a broken file than a real clean-up. The user can still accept it.
     if (!manual && count < have * 0.9) throw { code: 'shrunk' }
-    await store.set({ listIds: ids, listMeta: { etag: res.headers.get('etag'), count, checked: now, updated: now, error: null } })
+    const listMeta = { count, checked: now, error: null }
+    await store.set(ids === before ? { listMeta } : { listIds: ids, listMeta })
     packed = ids
   } catch (e) {
     await store.set({ listMeta: { ...old, checked: now, error: e.code && YTC.hasText('error.' + e.code) ? e : { code: 'network', detail: String(e.message || e) } } })
@@ -98,7 +100,7 @@ const fetchSegments = async id => {
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id)))
   const prefix = [...hash.slice(0, 3)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 5)
   const query = new URLSearchParams({ categories: '["sponsor","selfpromo","interaction"]', actionTypes: '["skip"]' })
-  const res = await fetch(`https://sponsor.ajay.app/api/skipSegments/${prefix}?${query}`, { credentials: 'omit', signal: AbortSignal.timeout(10e3) })
+  const res = await fetch(`https://sponsor.ajay.app/api/skipSegments/${prefix}?${query}`, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(10e3) })
   if (res.status === 404) return []
   if (!res.ok) throw new Error('HTTP ' + res.status)
   return YTC.readSegments(await res.json(), id)
@@ -159,7 +161,14 @@ const start = () => {
   attempt(syncMenu) // the browser language may have changed
   upkeep()
 }
-chrome.runtime.onInstalled.addListener(() => {
+// Opened once: after installing, or after updating from a version that did not have it.
+const welcome = async () => {
+  if ((await store.get('welcomed')).welcomed) return
+  await store.set({ welcomed: true })
+  await chrome.tabs.create({ url: 'ui/welcome.html' })
+}
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason === 'install' || reason === 'update') attempt(welcome)
   chrome.contextMenus.removeAll(() => chrome.contextMenus.create({
     id: 'block', title: YTC.t('menu.block'), contexts: ['page', 'link', 'image', 'video'],
     documentUrlPatterns: ['https://www.youtube.com/*'],

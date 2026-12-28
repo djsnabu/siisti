@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title data-text="welcome.title">Siisti</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="options welcome">
+  <div class="top">
+    <img src="../icons/128.png" width="64" height="64" alt="">
+    <h1 data-text="welcome.title"></h1>
+  </div>
+  <p data-text="welcome.ready"></p>
+  <p class="muted" data-text="welcome.pin"></p>
+
+  <section>
+    <h2 data-text="welcome.ask"></h2>
+    <p class="muted" data-text="welcome.askHelp"></p>
+    <div class="settings"></div>
+    <div class="actions">
+      <button id="allow" class="main" data-text="welcome.allow"></button>
+      <button id="skip" data-text="welcome.skip"></button>
+      <span id="answer" role="status" class="muted"></span>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-text="welcome.stored"></h2>
+    <p class="muted" data-text="welcome.storedHelp"></p>
+    <p class="muted"><a href="https://github.com/djsnabu/siisti/blob/main/PRIVACY.md" target="_blank" rel="noreferrer" data-text="welcome.policy"></a></p>
+  </section>
+
+  <script src="../lib/i18n.js"></script>
+  <script src="../lib/settings.js"></script>
+  <script src="ui.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>

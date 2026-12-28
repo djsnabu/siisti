@@ -29,12 +29,16 @@ Pidä Braven omissa suodatinlistoissa (`brave://settings/shields/filters`) **You
 Oletuksena päällä:
 
 - **Shortsit** katoavat etusivulta, hausta, sivupalkista, kanavilta ja valikosta. Shorts-linkki avautuu tavallisena videona.
-- **AI-videot** piilotetaan, jos YouTube on merkinnyt ne tekoälyllä tehdyiksi, kanava on yhteisön [AiSList](https://github.com/Override92/AiSList)-listalla tai otsikko kertoo sen.
+- **AI-videot** piilotetaan, jos kanava on yhteisön [AiSList](https://github.com/Override92/AiSList)-listalla tai otsikon mukaan video on tehty tekoälyllä.
 - **Kansikuvan** tilalle tulee oikea ruutu videosta. Liikkuva esikatselu toimii edelleen, kun viet hiiren videon päälle.
 - **Etusivu:** enintään kaksi videota samalta kanavalta. Voit muuttaa rajaa.
-- **Sponsoripätkät** ohitetaan videoista, ja ohituksen voi perua. Tiedot tulevat [SponsorBlock](https://sponsor.ajay.app/)-yhteisöltä.
 - **Toisto:** automaattinen toisto menee pois, loppuruudun ehdotukset piilotetaan ja dubatut videot soivat alkuperäisellä kielellä.
 - **Muuta:** YouTuben Kysy-painike, tekoälytiivistelmät, pelit, tuotteet ja bannerit piilotetaan.
+
+Asennuksen jälkeen aukeava sivu kysyy, haluatko myös nämä, koska ne lähettävät jotain näkemistäsi videoista:
+
+- **YouTuben AI-merkintä:** piilottaa videot, jotka YouTube on itse merkinnyt tekoälyllä tehdyiksi.
+- **Sponsoripätkät** ohitetaan, ja ohituksen voi perua. Tiedot tulevat [SponsorBlock](https://sponsor.ajay.app/)-yhteisöltä.
 
 Oletuksena pois: vanhojen videoiden piilotus etusivulta, tekijän oman mainonnan ohitus, katsottujen videoiden, Mix-soittolistojen, hyllyjen, ehdotusten, kommenttien ja livechatin piilotus sekä HUUTAVIEN otsikoiden rauhoitus.
 
@@ -50,11 +54,11 @@ Estä kanava napsauttamalla sen videota hiiren oikealla painikkeella. Lisäosan 
 
 ## Yksityisyys
 
-Lisäosalla ei ole omaa palvelinta. Se tekee itse kolmenlaisia pyyntöjä:
+Koko teksti on [tietosuojaselosteessa](PRIVACY.md) (englanniksi ja suomeksi). Lyhyesti: lisäosalla ei ole omaa palvelinta, eikä sen tekijä saa mitään tietoja. Se tekee itse kolmenlaisia pyyntöjä:
 
-- YouTubelle: ruudulla ja sen lähellä olevien videoiden tunnisteet, joilla luetaan AI-merkintä. Ne lähtevät ilman evästeitä ja sivun osoitetta.
+- YouTubelle: ruudulla ja sen lähellä olevien videoiden tunnisteet, joilla luetaan AI-merkintä. Ne lähtevät ilman evästeitä ja sivun osoitetta ja vain, jos laitat tämän päälle.
 - GitHubille: AiSList-kanavalistan lataus kerran päivässä.
-- SponsorBlockille: viisi ensimmäistä merkkiä katsomasi videon tunnisteen tiivisteestä. Ne sopivat moneen videoon, joten vastaus koskee niitä kaikkia eikä palvelulle kerrota, mitä niistä katsot.
+- SponsorBlockille: viisi ensimmäistä merkkiä katsomasi videon tunnisteen tiivisteestä. Ne sopivat moneen videoon, joten vastaus koskee niitä kaikkia eikä palvelulle kerrota, mitä niistä katsot. Lähetetään vain, jos laitat tämän päälle.
 
 Palvelut näkevät IP-osoitteesi kuten mikä tahansa verkkosivu.
 

@@ -31,12 +31,16 @@ In Brave's own filter lists (`brave://settings/shields/filters`), leave **YouTub
 On by default:
 
 - **Shorts** disappear from Home, search, the sidebar, channels and the menu. A Shorts link opens as a normal video.
-- **AI videos** are hidden when YouTube has labelled them as AI, when the channel is on the community list [AiSList](https://github.com/Override92/AiSList), or when the title says so.
+- **AI videos** are hidden when the channel is on the community list [AiSList](https://github.com/Override92/AiSList) or when the title says so.
 - **Thumbnails** are replaced with a real frame from the video. The moving preview still plays when you point at a video.
 - **Home page:** at most two videos from one channel. You can change the limit.
-- **Sponsor segments** in videos are skipped, with an Undo button. The data comes from the [SponsorBlock](https://sponsor.ajay.app/) community.
 - **Playback:** autoplay goes off, end screen suggestions are hidden, and dubbed videos play in their original language.
 - **Extras:** YouTube's Ask button and AI summaries, games, products and banners are hidden.
+
+The page that opens after installing asks if you also want these, because they send something about the videos you see:
+
+- **YouTube's AI label:** hides videos that YouTube itself has labelled as AI.
+- **Sponsor segments** are skipped, with an Undo button. The data comes from the [SponsorBlock](https://sponsor.ajay.app/) community.
 
 Off by default: hiding old videos on the home page, skipping self-promotion, hiding watched videos, Mix playlists, shelves, suggestions, comments and live chat, and calming down SHOUTING titles.
 
@@ -52,11 +56,11 @@ Right-click a video to block its channel. The popup lists what was filtered on t
 
 ## Privacy
 
-There is no server behind this extension. It makes three kinds of requests of its own:
+The full text is in the [privacy policy](PRIVACY.md). In short: there is no server behind this extension, and its maker receives nothing. It makes three kinds of requests of its own:
 
-- To YouTube: the ids of the videos on and near your screen, to read their AI label. Sent without cookies or the page address.
+- To YouTube: the ids of the videos on and near your screen, to read their AI label. Sent without cookies or the page address, and only if you turn this on.
 - To GitHub: a daily download of the AiSList channel list.
-- To SponsorBlock: the first five characters of the hashed id of the video you are watching. They match many videos, so the answer covers all of them and the service is not told which one you watch.
+- To SponsorBlock: the first five characters of the hashed id of the video you are watching. They match many videos, so the answer covers all of them and the service is not told which one you watch. Sent only if you turn this on.
 
 Like any website, these services see your IP address.
 

@@ -153,6 +153,11 @@ test('calmTitle', () => {
   assert.equal(YTC.calmTitle(''), '')
 })
 
+test('nothing about the videos is sent before the user agrees', () => {
+  for (const key of [...YTC.ASK_FIRST, 'selfPromo']) assert.equal(YTC.DEFAULTS[key], false, key)
+  assert.equal(YTC.cleanSettings({ aiLabel: true }).aiLabel, true, 'an earlier choice is kept')
+})
+
 test('imported settings are validated', () => {
   const s = YTC.cleanSettings({ shorts: false, thumbs: 'evil', aiAction: 'dim', comments: 'yes', extra: 1 })
   assert.equal(s.shorts, false)
@@ -178,8 +183,8 @@ test('every setting, reason and page text exists in both languages', () => {
       if (kind.options) for (const v of kind.options) used.add(`set.${key}=${v}`)
     }
   }
-  for (const f of ['ui/popup.html', 'ui/options.html']) for (const m of read(f).matchAll(/data-text="([^"]+)"/g)) used.add(m[1])
-  for (const f of ['ui/ui.js', 'ui/popup.js', 'ui/options.js', 'background.js', 'content/skip.js']) for (const m of read(f).matchAll(/'((?:main|popup|options|error|menu|skip)\.\w+)'/g)) used.add(m[1])
+  for (const f of ['ui/popup.html', 'ui/options.html', 'ui/welcome.html']) for (const m of read(f).matchAll(/data-text="([^"]+)"/g)) used.add(m[1])
+  for (const f of ['ui/ui.js', 'ui/popup.js', 'ui/options.js', 'ui/welcome.js', 'background.js', 'content/skip.js']) for (const m of read(f).matchAll(/'((?:main|welcome|popup|options|error|menu|skip)\.\w+)'/g)) used.add(m[1])
   for (const m of read('background.js').matchAll(/code: '(\w+)'/g)) used.add('error.' + m[1])
   for (const m of read('content/content.js').matchAll(/(?:why: |return |\? )'(\w+)'/g)) if (YTC.hasText('why.' + m[1])) used.add('why.' + m[1])
   for (const m of read('content/content.js').matchAll(/why: '(\w+)'/g)) assert.ok(YTC.hasText('why.' + m[1]), m[1])

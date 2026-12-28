@@ -25,7 +25,7 @@ const startWorker = ({ data = {}, fail = {} } = {}) => {
     alarms: { create: async () => { calls.push('alarm') }, onAlarm: event('alarm') },
     contextMenus: { onClicked: event('menu'), update: async () => {}, removeAll() {}, create() {} },
     declarativeNetRequest: { updateEnabledRulesets: async () => { if (fail.rules) throw new Error('rules failed') } },
-    tabs: {},
+    tabs: { create: async ({ url }) => { calls.push(url) } },
   }
   const world = vm.createContext({
     chrome, console: { warn() {} }, setInterval: () => 0, clearInterval() {}, structuredClone, URLSearchParams, AbortSignal, TextEncoder, crypto,
@@ -77,4 +77,13 @@ test('a failed read of the labels is tried again and does not stop the channel l
   assert.deepEqual([...first.listed], [listed])
   const second = await broken.ask({ type: 'lookup', videos: ['aaaaaaaaaaa'], channels: [] })
   assert.equal(second.labels.aaaaaaaaaaa, true)
+})
+
+test('the welcome page opens once', async () => {
+  const w = startWorker()
+  w.on.installed({ reason: 'install' })
+  await settle()
+  w.on.installed({ reason: 'update' })
+  await settle()
+  assert.equal(w.calls.filter(c => c === 'ui/welcome.html').length, 1)
 })

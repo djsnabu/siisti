@@ -4,14 +4,18 @@ globalThis.YTC = globalThis.YTC || {}
 
 const YTC_MENU = (value, ...options) => ({ value, options })
 
+// Settings that send something about the videos the user sees. They stay off until the user
+// turns them on, on the welcome page or in the settings, next to a text that says what is sent.
+YTC.ASK_FIRST = ['aiLabel', 'sponsors']
+
 // Each group is one section in the popup: setting -> default. A menu has its default first,
 // then its options in the order they are shown.
 YTC.GROUPS = {
   shorts: { shorts: true, shortsRedirect: true },
-  ai: { aiLabel: true, aiList: true, aiTitle: true, aiAction: YTC_MENU('hide', 'hide', 'dim') },
+  ai: { aiLabel: false, aiList: true, aiTitle: true, aiAction: YTC_MENU('hide', 'hide', 'dim') },
   home: { channelLimit: YTC_MENU('2', '1', '2', '3', '5', 'off'), maxAge: YTC_MENU('off', '1', '2', '5', 'off'), homeShelves: false },
   thumbs: { thumbs: YTC_MENU('frame2', 'frame1', 'frame2', 'frame3', 'blank', 'off'), calmTitles: false },
-  playback: { sponsors: true, selfPromo: false, autoplayOff: true, endscreen: true, originalAudio: true },
+  playback: { sponsors: false, selfPromo: false, autoplayOff: true, endscreen: true, originalAudio: true },
   more: {
     ytAi: true, promos: true, watched: false, mixes: false,
     searchShelves: false, related: false, comments: false, liveChat: false,

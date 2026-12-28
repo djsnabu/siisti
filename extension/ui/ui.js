@@ -31,23 +31,26 @@ const settingRow = (key, kind, value, onChange) => {
 }
 
 // Draws the shared parts. onChange gets the key of a changed setting.
-const showSettings = async onChange => {
+const showSettings = async (onChange, groups = YTC.GROUPS) => {
   const settings = await readSettings()
   document.documentElement.lang = YTC.setLanguage(settings.lang)
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t(node.dataset.text)
-  $('enabled').checked = settings.enabled
-  $('enabled').setAttribute('aria-label', t('main.switch'))
-  $('paused').hidden = settings.enabled
-  $('enabled').onchange = async () => {
-    await changeSetting('enabled', $('enabled').checked)
-    $('paused').hidden = $('enabled').checked
-    onChange('enabled')
+  if ($('enabled')) {
+    $('enabled').checked = settings.enabled
+    $('enabled').setAttribute('aria-label', t('main.switch'))
+    $('paused').hidden = settings.enabled
+    $('enabled').onchange = async () => {
+      await changeSetting('enabled', $('enabled').checked)
+      $('paused').hidden = $('enabled').checked
+      onChange('enabled')
+    }
   }
   const focused = document.activeElement?.id
   const open = [...document.querySelectorAll('.settings details[open]')].map(d => d.id)
-  document.querySelector('.settings').replaceChildren(...Object.entries(YTC.GROUPS).map(([group, items]) => {
+  document.querySelector('.settings').replaceChildren(...Object.entries(groups).map(([group, items]) => {
     const rows = Object.entries(items).map(([key, kind]) => settingRow(key, kind, settings[key], onChange))
     const id = 'group-' + group
+    if (group === 'ask') return el('div', {}, ...rows) // the welcome page has its own heading
     // The popup is short, so the groups that are needed least start closed there.
     return document.body.classList.contains('popup') && ['more', 'language'].includes(group)
       ? el('details', { id, open: open.includes(id) }, el('summary', { textContent: t('group.' + group) }), ...rows)
