@@ -128,6 +128,27 @@ test('readBackup accepts only complete backups', () => {
   for (const bad of [null, 1, {}, { app: 'siisti' }, { ...full, app: 'other' }, { ...full, blocked: undefined }, { ...full, keywords: 'x' }, { ...full, settings: null }]) assert.equal(YTC.readBackup(bad), null)
 })
 
+test('reportUrl fills in the form without mentions or markup', () => {
+  const id = 'UC' + 'a'.repeat(22)
+  const url = new URL(YTC.reportUrl({ id, name: '@evil <b>Chan</b>' }, Array.from({ length: 7 }, (_, i) => ({ id: 'aaaaaaaaaa' + i, title: '@someone [x](http://y) & co #' + i }))))
+  assert.equal(url.origin + url.pathname, 'https://github.com/Override92/AiSList/issues/new')
+  assert.equal(url.searchParams.get('template'), 'report-ai-channel.md')
+  assert.equal(url.searchParams.get('title'), 'Add evil bChan/b to Blocklist')
+  const body = url.searchParams.get('body')
+  assert.ok(body.includes('https://www.youtube.com/channel/' + id))
+  assert.equal(body.match(/watch\?v=/g).length, 5)
+  assert.ok(!/[@<>[\]`]/.test(body))
+  assert.ok(url.href.length < 8000)
+})
+
+test('cleanVideos', () => {
+  const v = (id, channel) => ({ id, title: 'T ' + id, name: 'N', channel })
+  const c = 'UC' + 'a'.repeat(22)
+  assert.deepEqual(YTC.cleanVideos([v('aaaaaaaaaaa', c), v('bad'), null, v('bbbbbbbbbbb', 'nope'), v('aaaaaaaaaaa', c)]).map(x => [x.id, x.channel]), [['bbbbbbbbbbb', null], ['aaaaaaaaaaa', c]])
+  assert.deepEqual(YTC.cleanVideos('x'), [])
+  assert.deepEqual(YTC.readBackup({ app: 'siisti', settings: {}, blocked: [], allowed: [], keywords: [] }).marked, [], 'backups made before marks existed')
+})
+
 test('packed channel list', () => {
   const id = n => 'UC' + String(n).padStart(22, '0')
   const ids = Array.from({ length: 501 }, (_, i) => id(i * 7))
@@ -189,7 +210,7 @@ test('every setting, reason and page text exists in both languages', () => {
     }
   }
   for (const f of ['ui/popup.html', 'ui/options.html', 'ui/welcome.html']) for (const m of read(f).matchAll(/data-text="([^"]+)"/g)) used.add(m[1])
-  for (const f of ['ui/ui.js', 'ui/popup.js', 'ui/options.js', 'ui/welcome.js', 'background.js', 'content/skip.js']) for (const m of read(f).matchAll(/'((?:main|welcome|popup|options|error|menu|skip)\.\w+)'/g)) used.add(m[1])
+  for (const f of ['ui/ui.js', 'ui/popup.js', 'ui/options.js', 'ui/welcome.js', 'background.js', 'content/skip.js', 'content/content.js']) for (const m of read(f).matchAll(/'((?:main|welcome|popup|options|error|menu|skip|notice|report)\.\w+)'/g)) used.add(m[1])
   for (const m of read('background.js').matchAll(/code: '(\w+)'/g)) used.add('error.' + m[1])
   for (const m of read('content/content.js').matchAll(/(?:why: |return |\? )'(\w+)'/g)) if (YTC.hasText('why.' + m[1])) used.add('why.' + m[1])
   for (const m of read('content/content.js').matchAll(/why: '(\w+)'/g)) assert.ok(YTC.hasText('why.' + m[1]), m[1])

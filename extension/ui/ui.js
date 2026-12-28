@@ -1,5 +1,5 @@
 // Shared by the popup and the options page.
-const { t } = YTC
+const { t, setChannel, setMarked, reportUrl } = YTC
 const store = chrome.storage.local
 const $ = id => document.getElementById(id)
 
@@ -59,13 +59,8 @@ const showSettings = async (onChange, groups = YTC.GROUPS) => {
   if (focused) $(focused)?.focus()
 }
 
-// A channel is on at most one of the two lists.
-const setChannel = (channel, list) => YTC.locked(async () => {
-  const now = await store.get(['blocked', 'allowed'])
-  const next = {}
-  for (const key of ['blocked', 'allowed']) {
-    const rest = YTC.cleanChannels(now[key]).filter(c => c.id !== channel.id)
-    next[key] = key === list ? YTC.cleanChannels([...rest, channel]) : rest
-  }
-  await store.set(next)
+// Of these channels, the ones that are already on the AI channel list.
+const listedChannels = async ids => new Set((await chrome.runtime.sendMessage({ type: 'lookup', videos: [], channels: ids }).catch(() => null))?.listed || [])
+const reportLink = (channel, videos) => el('a', {
+  href: reportUrl(channel, videos), target: '_blank', rel: 'noreferrer', textContent: t('report.link'), title: t('report.help'),
 })

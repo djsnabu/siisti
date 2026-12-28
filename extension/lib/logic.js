@@ -149,6 +149,22 @@ globalThis.YTC = globalThis.YTC || {}
     .filter(s => applies(s, duration, kinds) && s.start < duration)
     .map(s => ({ kind: s.kind, left: s.start / duration * 100, width: (Math.min(s.end, duration) - s.start) / duration * 100 }))
 
+  // --- Reporting a channel to AiSList -----------------------------------------------------------
+  // Opens the list's own form with the facts filled in. Nothing is sent before the user submits it.
+  const reportUrl = ({ id, name }, videos) => {
+    const clean = text => String(text || '').replace(/[@`<>[\]\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) // no mentions or markup
+    const body = [
+      `- Channel: https://www.youtube.com/channel/${id} (${clean(name)})`,
+      '- Reason: ',
+      '- Evidence:',
+      ...videos.slice(-5).map(v => `  - https://www.youtube.com/watch?v=${v.id} ${clean(v.title)}`),
+      '- Confidence level: ',
+    ].join('\n')
+    return 'https://github.com/Override92/AiSList/issues/new?' + new URLSearchParams({
+      template: 'report-ai-channel.md', title: `Add ${clean(name) || id} to Blocklist`, body,
+    })
+  }
+
   // --- Keywords -----------------------------------------------------------------------------
   // Whole words; "politiik*" also matches endings.
   const keywordMatcher = words => {
@@ -182,7 +198,7 @@ globalThis.YTC = globalThis.YTC || {}
     })
   }
 
-  Object.assign(YTC, { videoId, shortId, isFeedPage, ageInYears, isAiTitle, isAboutAi, readAiLabel, packIds, packedCount, packedHas, readSegments, segmentAt, segmentMarks, keywordMatcher, calmTitle })
+  Object.assign(YTC, { videoId, shortId, isFeedPage, ageInYears, isAiTitle, isAboutAi, readAiLabel, packIds, packedCount, packedHas, readSegments, segmentAt, segmentMarks, reportUrl, keywordMatcher, calmTitle })
 })()
 
 if (typeof module !== 'undefined') module.exports = globalThis.YTC

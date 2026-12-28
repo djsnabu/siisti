@@ -46,7 +46,7 @@ The page that opens after installing asks if you also want these, because they s
 
 Off by default: hiding old videos on the home page, skipping self-promotion, hiding watched videos, Mix playlists, shelves, suggestions, comments and live chat, and calming down SHOUTING titles.
 
-Right-click a video to block its channel. The popup lists what was filtered on the page and lets you always show a channel. Blocked words, the channel lists and backup are on the settings page.
+Right-click a video to block its channel or to mark the video as AI. A marked video disappears, and after three marks Siisti offers to block the channel. Marks stay on your computer. You can also report a channel to AiSList: Siisti opens their form with the channel and your marked videos filled in, and you decide whether to submit it. The popup lists what was filtered on the page and lets you always show a channel. Blocked words, the channel lists and backup are on the settings page.
 
 | See why a video was filtered | Skip the sponsor, keep the video |
 |---|---|
@@ -70,7 +70,7 @@ The full text is in the [privacy policy](PRIVACY.md). In short: there is no serv
 
 Like any website, these services see your IP address.
 
-On your computer, Siisti stores your settings, the channel list and the ids of the videos it has checked: AI videos for 30 days, others for 7. Videos seen in private windows are not stored. Removing the extension deletes all of this. YouTube's own page can notice that Siisti is in use, because it changes the page.
+On your computer, Siisti stores your settings, the videos you marked as AI, the channel list and the ids of the videos it has checked: AI videos for 30 days, others for 7. Videos seen in private windows are not stored. Removing the extension deletes all of this. YouTube's own page can notice that Siisti is in use, because it changes the page.
 
 ## Reporting a problem
 

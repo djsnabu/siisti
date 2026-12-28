@@ -8,7 +8,7 @@
   const TITLES = 'h3 a[href*="/watch"], a#video-title, #video-title, ytd-watch-metadata h1 yt-formatted-string'
 
   let settings = null
-  let blocked = new Set(), allowed = new Set(), hasKeyword = () => false
+  let blocked = new Set(), allowed = new Set(), marked = new Set(), hasKeyword = () => false
 
   // Answers that arrive later. A missing key means "not asked yet".
   const labels = new Map() // video id -> true | false | null (unknown)
@@ -75,6 +75,7 @@
     if (!isFeedPage(path)) return null
     const blocker = item.channels.find(c => blocked.has(c))
     if (blocker) return { why: 'channel', channel: blocker, log: true }
+    if (!item.collection && marked.has(item.id)) return { why: 'marked', log: true }
     if (settings.watched && path !== '/results' && watchedPercent(card) >= 85) return { why: 'watched' }
     if (item.channels.some(c => allowed.has(c))) return null
     if (hasKeyword(item.title)) return { why: 'word', log: true }
@@ -397,12 +398,13 @@
     calmAll()
   }
 
-  const KEYS = ['settings', 'blocked', 'allowed', 'keywords']
+  const KEYS = ['settings', 'blocked', 'allowed', 'keywords', 'marked']
   const load = async () => {
     const s = await chrome.storage.local.get(KEYS)
     settings = YTC.cleanSettings(s.settings)
     blocked = new Set(YTC.cleanChannels(s.blocked).map(c => c.id))
     allowed = new Set(YTC.cleanChannels(s.allowed).map(c => c.id))
+    marked = new Set(YTC.cleanVideos(s.marked).map(v => v.id))
     hasKeyword = keywordMatcher(YTC.cleanKeywords(s.keywords))
     applySettings()
   }
@@ -412,9 +414,13 @@
   })
 
   // --- Popup and context menu -----------------------------------------------------------------
-  const pageChannel = () => {
+  // What the page itself is about: { channel, video }, either of which can be null.
+  const pageTarget = () => {
     document.dispatchEvent(new CustomEvent('ytc-page'))
-    return attempt(() => JSON.parse(root.getAttribute('data-ytc-page'))) || null
+    const page = attempt(() => JSON.parse(root.getAttribute('data-ytc-page')))
+    if (!page) return { channel: null, video: null }
+    const { id, name, video, title } = page
+    return { channel: { id, name }, video: video ? { id: video, title, name, channel: id, marked: marked.has(video) } : null }
   }
   // The queue next to a playlist video is not filtered, but its videos can be blocked from the menu.
   const MENU_CARDS = `${CARDS}, ytd-playlist-panel-video-renderer`
@@ -428,13 +434,27 @@
     card?.dispatchEvent(new CustomEvent('ytc-annotate', { bubbles: true, detail: MENU_CARDS }))
     const item = card && readCard(card)
     // Something that belongs to an unknown channel, such as a mix or a comment, must not fall back
-    // to the channel of the page.
-    menuTarget = item?.channels.length ? { id: item.channels[0], name: item.name || item.channels[0] }
-      : card || under.some(el => el.closest(NOT_THIS_CHANNEL)) ? {} : null
+    // to the channel or video of the page.
+    const [channel] = item?.channels || []
+    menuTarget = card || under.some(el => el.closest(NOT_THIS_CHANNEL)) ? {
+      channel: channel ? { id: channel, name: item.name || channel } : null,
+      video: item && !item.collection ? { id: item.id, title: item.title, name: item.name, channel: channel || null } : null,
+    } : null
   }, true)
+  // Says what the menu did, with a way back.
+  let removeNotice = null
+  const tell = ({ done, target, count }) => {
+    removeNotice?.()
+    const say = (text, label, action) => { removeNotice = YTC.notice(document.body, 'ytc-notice-page', text, YTC.t(label), () => send(action)) }
+    if (done === 'block') say(YTC.t('notice.blocked', target.name), 'notice.undo', { type: 'unblock', channel: target })
+    else if (count >= 3 && !blocked.has(target.channel)) {
+      say(YTC.t('notice.many', count, target.name), 'popup.block', { type: 'block', channel: { id: target.channel, name: target.name } })
+    } else say(YTC.t('notice.marked'), 'notice.undo', { type: 'unmark', video: target })
+  }
   chrome.runtime.onMessage.addListener((message, sender, reply) => {
-    if (message.type === 'page') reply({ channel: pageChannel(), hidden: [...hiddenHere.values()] })
-    if (message.type === 'menuChannel') reply(menuTarget ?? pageChannel())
+    if (message.type === 'page') reply({ ...pageTarget(), hidden: [...hiddenHere.values()] })
+    if (message.type === 'menuTarget') reply(menuTarget ?? pageTarget())
+    if (message.type === 'done') tell(message)
   })
 
   // A tab can stay open for weeks: ask again now and then, and as soon as the connection is back.

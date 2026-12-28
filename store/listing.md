@@ -29,7 +29,7 @@ Two features need to ask another service about the videos you see. They are off 
 • Skip sponsor segments, with an Undo button. Sends the first 5 characters of the hashed id of the video you are watching to SponsorBlock.
 
 IF YOU WANT MORE
-Hide old or already watched videos, comments, live chat, suggestions or Mix playlists. Calm down SHOUTING titles. Block channels and words. Every feature has its own switch.
+Hide old or already watched videos, comments, live chat, suggestions or Mix playlists. Calm down SHOUTING titles. Block channels and words, and mark videos as AI yourself. Every feature has its own switch.
 
 GOOD TO KNOW
 • No filter finds every AI video, and the community list has mistakes. The menu shows what was hidden and why, and you can always show a channel.
@@ -63,7 +63,7 @@ Kaksi toimintoa kysyy näkemistäsi videoista toiselta palvelulta. Ne ovat pois 
 • Ohita sponsoripätkät. Ohituksen voi perua. Lähettää SponsorBlockille 5 ensimmäistä merkkiä katsomasi videon tunnisteen tiivisteestä.
 
 JOS HALUAT ENEMMÄN
-Piilota vanhat tai jo katsotut videot, kommentit, livechat, ehdotukset tai Mix-soittolistat. Rauhoita HUUTAVAT otsikot. Estä kanavia ja sanoja. Joka toiminnolla on oma kytkin.
+Piilota vanhat tai jo katsotut videot, kommentit, livechat, ehdotukset tai Mix-soittolistat. Rauhoita HUUTAVAT otsikot. Estä kanavia ja sanoja ja merkitse AI-videoita itse. Joka toiminnolla on oma kytkin.
 
 HYVÄ TIETÄÄ
 • Mikään suodatin ei löydä kaikkia AI-videoita, ja yhteisön listalla on virheitä. Valikko näyttää, mitä piilotettiin ja miksi, ja voit sallia kanavan pysyvästi.
@@ -91,7 +91,7 @@ Siisti on itsenäinen projekti. Sillä ei ole yhteyttä YouTubeen, Googleen, AiS
 |---|---|
 | `storage` | Saves the user's settings, blocked and allowed channels and words, the public list of AI channels and, if the user turns that check on, which videos were already checked for an AI label. |
 | `alarms` | Once an hour, checks if the public AI channel list is due for its daily update and deletes old checked video ids. |
-| `contextMenus` | Adds one item, "Block this channel", to the right-click menu on YouTube. |
+| `contextMenus` | Adds two items, "Block this channel" and "Mark as AI video", to the right-click menu on www.youtube.com. |
 | `declarativeNetRequest` | Redirects YouTube's thumbnail image requests to a real frame of the same video, or to a plain image inside the extension. The rules are static and part of the package. No request is read or blocked. |
 | Host `https://www.youtube.com/*` | The extension works only here. It reads the video cards on the page to decide what to hide, and changes how the page looks. Also needed for the thumbnail rules to apply to requests made by this site. |
 | Host `https://*.ytimg.com/*` | YouTube's image servers. The thumbnail rules can redirect image requests only if the extension has access to them. |

@@ -78,8 +78,9 @@ html[data-ytc-on~="comments"] ytd-engagement-panel-section-list-renderer[target-
 html[data-ytc-on~="liveChat"] ytd-watch-flexy #chat-container,
 html[data-ytc-on~="liveChat"] ytd-watch-flexy[live-chat-present-and-expanded] #panels-full-bleed-container { display: none !important; }
 
+.ytc-notice-player { position: absolute; z-index: 70; right: 16px; bottom: 76px; }
+.ytc-notice-page { position: fixed; z-index: 3000; left: 24px; bottom: 24px; max-width: min(480px, calc(100vw - 48px)); }
 .ytc-notice {
-  position: absolute; z-index: 70; right: 16px; bottom: 76px;
   display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px;
   border-radius: 8px; background: rgb(15 15 15 / .92); color: #fff;
   font: 500 14px/1.4 Roboto, Arial, sans-serif;

@@ -1,21 +1,23 @@
-const KEYS = ['settings', 'blocked', 'allowed', 'keywords']
+const KEYS = ['settings', 'blocked', 'allowed', 'keywords', 'marked']
 
 const clean = data => ({
   settings: YTC.cleanSettings(data.settings),
   blocked: YTC.cleanChannels(data.blocked),
   allowed: YTC.cleanChannels(data.allowed),
   keywords: YTC.cleanKeywords(data.keywords),
+  marked: YTC.cleanVideos(data.marked),
 })
 
-const showChannels = (key, channels) => {
-  if (!channels.length) return $(key).replaceChildren(el('li', { className: 'muted', textContent: t('options.none') }))
-  $(key).replaceChildren(...channels.map(channel => {
+const showItems = (key, items, empty, href, remove, extra = () => null) => {
+  if (!items.length) return $(key).replaceChildren(el('li', { className: 'muted', textContent: t(empty) }))
+  $(key).replaceChildren(...items.map(item => {
     const button = el('button', { textContent: t('options.remove') })
-    button.setAttribute('aria-label', t('options.removeChannel', channel.name))
-    button.onclick = () => setChannel(channel, null)
-    return el('li', {}, el('a', { className: 'name', href: 'https://www.youtube.com/channel/' + channel.id, target: '_blank', textContent: channel.name }), button)
+    button.setAttribute('aria-label', t('options.removeChannel', item.title || item.name))
+    button.onclick = () => remove(item)
+    return el('li', {}, el('a', { className: 'name', href: href + item.id, target: '_blank', textContent: item.title || item.name, title: item.title ? item.name : '' }), el('span', { className: 'buttons' }, extra(item) || '', button))
   }))
 }
+const showChannels = (key, channels) => showItems(key, channels, 'options.none', 'https://www.youtube.com/channel/', c => setChannel(c, null))
 
 const showList = (meta = {}) => {
   const locale = YTC.locale() === 'fi' ? 'fi-FI' : 'en-GB'
@@ -28,9 +30,18 @@ const showList = (meta = {}) => {
 }
 
 const showLists = async () => {
-  const s = await store.get(['blocked', 'allowed', 'listMeta'])
+  const s = await store.get(['blocked', 'allowed', 'marked', 'listMeta'])
   showChannels('blocked', YTC.cleanChannels(s.blocked))
   showChannels('allowed', YTC.cleanChannels(s.allowed))
+  const marked = YTC.cleanVideos(s.marked)
+  const channels = [...new Set(marked.map(v => v.channel).filter(Boolean))]
+  const listed = channels.length ? await listedChannels(channels) : new Set()
+  const offered = new Set() // one link per channel is enough
+  showItems('marked', marked.reverse(), 'options.noVideos', 'https://www.youtube.com/watch?v=', v => setMarked(v, false), v => {
+    if (!v.channel || listed.has(v.channel) || offered.has(v.channel)) return null
+    offered.add(v.channel)
+    return reportLink({ id: v.channel, name: v.name }, marked.filter(m => m.channel === v.channel).reverse())
+  })
   showList(s.listMeta)
 }
 let savedWords = ''
@@ -88,7 +99,7 @@ $('file').onchange = async () => {
 }
 
 store.onChanged.addListener(changes => {
-  if (changes.blocked || changes.allowed || changes.listMeta) showLists()
+  if (changes.blocked || changes.allowed || changes.marked || changes.listMeta) showLists()
   if (changes.keywords) {
     // Words being typed here are kept; saving them then replaces the other change.
     if ($('keywords').value === savedWords) showKeywords()

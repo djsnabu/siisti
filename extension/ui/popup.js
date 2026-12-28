@@ -19,6 +19,28 @@ const showChannel = async () => {
   }
 }
 
+const showVideo = () => {
+  const video = page?.video
+  $('video').hidden = !video
+  if (!video) return
+  const button = $('video').querySelector('button')
+  button.textContent = t(video.marked ? 'popup.unmark' : 'popup.mark')
+  button.onclick = async () => {
+    await setMarked(video, !video.marked)
+    video.marked = !video.marked
+    showVideo()
+  }
+  showReport(video)
+}
+// Offered for a marked video whose channel is not on the community list yet.
+const showReport = async video => {
+  $('report').hidden = true
+  if (!video.marked || !video.channel || (await listedChannels([video.channel])).has(video.channel)) return
+  const marked = YTC.cleanVideos((await store.get('marked')).marked).filter(v => v.channel === video.channel)
+  $('report').replaceChildren(reportLink({ id: video.channel, name: video.name }, marked))
+  $('report').hidden = !video.marked
+}
+
 const showHidden = () => {
   const hidden = page?.hidden || []
   const box = $('hidden')
@@ -28,7 +50,12 @@ const showHidden = () => {
     const li = el('li', {}, el('div', {},
       el('div', { className: 'name', textContent: item.title || item.id, title: item.title }),
       el('div', { className: 'name muted small', textContent: [t('why.' + item.why), item.name].filter(Boolean).join(' · ') })))
-    if (item.channel) {
+    if (item.why === 'marked') {
+      const button = el('button', { textContent: t('popup.unmark') })
+      button.setAttribute('aria-label', `${button.textContent}: ${item.title}`)
+      button.onclick = async () => { await setMarked(item, false); li.remove() }
+      li.append(button)
+    } else if (item.channel) {
       if (item.allowed) {
         li.append(el('span', { className: 'muted small', textContent: t('popup.allowed') }))
         return li
@@ -51,6 +78,7 @@ const showHidden = () => {
 const show = async () => {
   await showSettings(changed)
   await showChannel()
+  showVideo()
   showHidden()
 }
 const askPage = async () => { page = tab && await chrome.tabs.sendMessage(tab.id, { type: 'page' }).catch(() => null) }
@@ -80,6 +108,7 @@ $('reload').querySelector('button').onclick = async () => { await chrome.tabs.re
   ;[tab] = await chrome.tabs.query({ active: true, currentWindow: true })
   await askPage()
   await showChannel()
+  showVideo()
   showHidden()
   // A tab that was open before the extension was installed has no script in it yet.
   if (!page && /^https:\/\/www\.youtube\.com\//.test(tab?.url)) showReload('popup.start')

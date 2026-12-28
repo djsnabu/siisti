@@ -44,7 +44,7 @@ Asennuksen jälkeen aukeava sivu kysyy, haluatko myös nämä, koska ne lähett�
 
 Oletuksena pois: vanhojen videoiden piilotus etusivulta, tekijän oman mainonnan ohitus, katsottujen videoiden, Mix-soittolistojen, hyllyjen, ehdotusten, kommenttien ja livechatin piilotus sekä HUUTAVIEN otsikoiden rauhoitus.
 
-Estä kanava napsauttamalla sen videota hiiren oikealla painikkeella. Lisäosan valikko näyttää, mitä sivulta suodatettiin, ja siitä voit sallia kanavan pysyvästi. Estetyt sanat, kanavalistat ja varmuuskopio ovat asetussivulla.
+Napsauta videota hiiren oikealla painikkeella, kun haluat estää sen kanavan tai merkitä videon AI-videoksi. Merkitty video katoaa, ja kolmen merkinnän jälkeen Siisti ehdottaa kanavan estämistä. Merkinnät pysyvät koneellasi. Voit myös ilmoittaa kanavan AiSListille: Siisti avaa heidän lomakkeensa, jossa kanava ja merkitsemäsi videot ovat valmiina, ja päätät itse, lähetätkö sen. Lisäosan valikko näyttää, mitä sivulta suodatettiin, ja siitä voit sallia kanavan pysyvästi. Estetyt sanat, kanavalistat ja varmuuskopio ovat asetussivulla.
 
 | Näet, miksi video suodatettiin | Sponsori ohi, video jatkuu |
 |---|---|
@@ -68,7 +68,7 @@ Koko teksti on [tietosuojaselosteessa](PRIVACY.md) (englanniksi ja suomeksi). Ly
 
 Palvelut näkevät IP-osoitteesi kuten mikä tahansa verkkosivu.
 
-Siisti tallentaa koneellesi asetuksesi, kanavalistan ja tarkistamiensa videoiden tunnisteet: AI-videot 30 päiväksi ja muut 7 päiväksi. Yksityisissä ikkunoissa näkyneitä videoita ei tallenneta. Kaikki tämä poistuu, kun poistat lisäosan. YouTuben oma sivu voi huomata, että Siisti on käytössä, koska lisäosa muuttaa sivua.
+Siisti tallentaa koneellesi asetuksesi, AI-videoiksi merkitsemäsi videot, kanavalistan ja tarkistamiensa videoiden tunnisteet: AI-videot 30 päiväksi ja muut 7 päiväksi. Yksityisissä ikkunoissa näkyneitä videoita ei tallenneta. Kaikki tämä poistuu, kun poistat lisäosan. YouTuben oma sivu voi huomata, että Siisti on käytössä, koska lisäosa muuttaa sivua.
 
 ## Tuki
 

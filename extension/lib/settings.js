@@ -44,6 +44,20 @@ YTC.cleanChannels = raw => {
   return [...seen.values()]
 }
 
+// Videos the user has marked as AI: { id, title, name (of the channel), channel }. Newest last.
+YTC.cleanVideos = raw => {
+  const seen = new Map()
+  for (const v of Array.isArray(raw) ? raw : []) {
+    if (!/^[\w-]{11}$/.test(v?.id)) continue
+    seen.delete(v.id)
+    seen.set(v.id, {
+      id: v.id, title: String(v.title || v.id).slice(0, 300), name: String(v.name || '').slice(0, 200),
+      channel: /^UC[\w-]{22}$/.test(v.channel) ? v.channel : null,
+    })
+  }
+  return [...seen.values()].slice(-5000)
+}
+
 YTC.cleanKeywords = raw => [...new Set((Array.isArray(raw) ? raw : [])
   .filter(w => typeof w === 'string').map(w => w.trim().slice(0, 100)).filter(w => /[\p{L}\p{N}]/u.test(w)))]
 
@@ -57,11 +71,30 @@ YTC.readBackup = data => {
     blocked,
     allowed: YTC.cleanChannels(data.allowed).filter(c => !blocked.some(b => b.id === c.id)),
     keywords: YTC.cleanKeywords(data.keywords),
+    marked: YTC.cleanVideos(data.marked), // missing from backups made before 1.5.0
   }
 }
 
 // Reading, changing and writing back must not overlap between the popup, the settings page and
 // the service worker. The lock is shared by all of them.
 YTC.locked = task => navigator.locks.request('siisti', task)
+
+// A channel is on at most one of the two lists. Without a list it is removed from both.
+YTC.setChannel = (channel, list) => YTC.locked(async () => {
+  const now = await chrome.storage.local.get(['blocked', 'allowed'])
+  const next = {}
+  for (const key of ['blocked', 'allowed']) {
+    const rest = YTC.cleanChannels(now[key]).filter(c => c.id !== channel.id)
+    next[key] = key === list ? YTC.cleanChannels([...rest, channel]) : rest
+  }
+  await chrome.storage.local.set(next)
+})
+// Marks or unmarks a video as AI. Returns how many videos of the same channel are marked.
+YTC.setMarked = (video, on) => YTC.locked(async () => {
+  const rest = YTC.cleanVideos((await chrome.storage.local.get('marked')).marked).filter(v => v.id !== video.id)
+  const marked = on ? YTC.cleanVideos([...rest, video]) : rest
+  await chrome.storage.local.set({ marked })
+  return marked.filter(v => v.channel && v.channel === video.channel).length
+})
 
 if (typeof module !== 'undefined') module.exports = YTC

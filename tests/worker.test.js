@@ -5,8 +5,8 @@ const vm = require('node:vm'), fs = require('node:fs'), path = require('node:pat
 const DIR = path.join(__dirname, '../extension')
 const DAY = 864e5
 
-const startWorker = ({ data = {}, fail = {} } = {}) => {
-  const on = {}, calls = []
+const startWorker = ({ data = {}, fail = {}, target = null } = {}) => {
+  const on = {}, calls = [], sent = []
   const event = name => ({ addListener: f => { on[name] = f } })
   const local = {
     get: async keys => {
@@ -25,7 +25,7 @@ const startWorker = ({ data = {}, fail = {} } = {}) => {
     alarms: { create: async () => { calls.push('alarm') }, onAlarm: event('alarm') },
     contextMenus: { onClicked: event('menu'), update: async () => {}, removeAll() {}, create() {} },
     declarativeNetRequest: { updateEnabledRulesets: async () => { if (fail.rules) throw new Error('rules failed') } },
-    tabs: { create: async ({ url }) => { calls.push(url) } },
+    tabs: { create: async ({ url }) => { calls.push(url) }, sendMessage: async (tab, message) => { if (message.type === 'menuTarget') return target; sent.push(message) } },
   }
   const world = vm.createContext({
     chrome, console: { warn() {} }, setInterval: () => 0, clearInterval() {}, structuredClone, URLSearchParams, AbortSignal, TextEncoder, crypto,
@@ -35,7 +35,7 @@ const startWorker = ({ data = {}, fail = {} } = {}) => {
   world.importScripts = (...files) => { for (const f of files) vm.runInContext(fs.readFileSync(path.join(DIR, f), 'utf8'), world) }
   vm.runInContext(fs.readFileSync(path.join(DIR, 'background.js'), 'utf8'), world)
   const ask = message => new Promise(reply => on.message(message, {}, reply))
-  return { on, calls, data, ask }
+  return { on, calls, sent, data, ask }
 }
 const settle = () => new Promise(r => setTimeout(r, 30))
 const day = ago => 'labels1:' + new Date(Date.now() - ago * DAY).toISOString().slice(0, 10)
@@ -86,4 +86,28 @@ test('the welcome page opens once', async () => {
   w.on.installed({ reason: 'update' })
   await settle()
   assert.equal(w.calls.filter(c => c === 'ui/welcome.html').length, 1)
+})
+
+test('the right-click menu marks videos and blocks channels', async () => {
+  const channel = 'UC' + 'a'.repeat(22)
+  const target = { channel: { id: channel, name: 'Chan' }, video: { id: 'aaaaaaaaaaa', title: 'T', name: 'Chan', channel } }
+  const w = startWorker({ target, data: { marked: [{ id: 'bbbbbbbbbbb', channel }, { id: 'ccccccccccc', channel }], allowed: [{ id: channel, name: 'Chan' }] } })
+  await w.on.menu({ menuItemId: 'mark' }, { id: 1 })
+  assert.deepEqual(w.data.marked.map(v => v.id), ['bbbbbbbbbbb', 'ccccccccccc', 'aaaaaaaaaaa'])
+  assert.equal(w.sent.at(-1).count, 3)
+  await w.ask({ type: 'unmark', video: target.video })
+  assert.equal(w.data.marked.length, 2)
+  await w.on.menu({ menuItemId: 'block' }, { id: 1 })
+  assert.equal(w.data.blocked[0].id, channel)
+  assert.equal(w.data.allowed.length, 0)
+  await w.ask({ type: 'unblock', channel: target.channel })
+  assert.equal(w.data.blocked.length, 0)
+})
+
+test('nothing happens when the clicked thing has no video or channel', async () => {
+  const w = startWorker({ target: { channel: null, video: null } })
+  await w.on.menu({ menuItemId: 'mark' }, { id: 1 })
+  await w.on.menu({ menuItemId: 'block' }, { id: 1 })
+  assert.equal(w.sent.length, 0)
+  assert.ok(!('marked' in w.data) && !('blocked' in w.data))
 })

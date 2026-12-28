@@ -123,6 +123,10 @@ const handlers = {
   },
   async segments({ id }) { return VIDEO.test(id) ? fetchSegments(id) : [] },
   async updateList() { await updateList(true) },
+  // The buttons of the notices on the page.
+  async block({ channel }, sender) { await block(channel, sender.tab?.id) },
+  async unblock({ channel }) { if (CHANNEL.test(channel?.id)) await YTC.setChannel(channel, null) },
+  async unmark({ video }) { if (VIDEO.test(video?.id)) await YTC.setMarked(video, false) },
 }
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   const handler = Object.hasOwn(handlers, message?.type) && handlers[message.type]
@@ -132,20 +136,25 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
 })
 
 // --- Context menu -----------------------------------------------------------------------------
+const MENU = { block: 'menu.block', mark: 'menu.mark' }
 const syncMenu = async () => {
   YTC.setLanguage((await getSettings()).lang)
-  await chrome.contextMenus.update('block', { title: YTC.t('menu.block') }).catch(() => {})
+  for (const [id, text] of Object.entries(MENU)) await chrome.contextMenus.update(id, { title: YTC.t(text) }).catch(() => {})
+}
+const block = async (channel, tabId) => {
+  if (!CHANNEL.test(channel?.id)) return
+  await YTC.setChannel(channel, 'blocked')
+  await chrome.tabs.sendMessage(tabId, { type: 'done', done: 'block', target: channel }).catch(() => {})
+}
+const mark = async (video, tabId) => {
+  if (!VIDEO.test(video?.id)) return
+  const count = await YTC.setMarked(video, true)
+  await chrome.tabs.sendMessage(tabId, { type: 'done', done: 'mark', target: video, count }).catch(() => {})
 }
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  const channel = await chrome.tabs.sendMessage(tab.id, { type: 'menuChannel' }).catch(() => null)
-  if (!CHANNEL.test(channel?.id)) return
-  await YTC.locked(async () => {
-    const { blocked, allowed } = await store.get(['blocked', 'allowed'])
-    await store.set({
-      blocked: YTC.cleanChannels([...(blocked || []), channel]),
-      allowed: YTC.cleanChannels(allowed).filter(c => c.id !== channel.id),
-    })
-  })
+  const target = await chrome.tabs.sendMessage(tab.id, { type: 'menuTarget' }).catch(() => null)
+  if (info.menuItemId === 'block') await block(target?.channel, tab.id)
+  if (info.menuItemId === 'mark') await mark(target?.video, tab.id)
 })
 
 // --- Lifecycle --------------------------------------------------------------------------------
@@ -169,10 +178,14 @@ const welcome = async () => {
 }
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === 'install' || reason === 'update') attempt(welcome)
-  chrome.contextMenus.removeAll(() => chrome.contextMenus.create({
-    id: 'block', title: YTC.t('menu.block'), contexts: ['page', 'link', 'image', 'video'],
-    documentUrlPatterns: ['https://www.youtube.com/*'],
-  }, syncMenu))
+  chrome.contextMenus.removeAll(() => {
+    for (const [id, text] of Object.entries(MENU)) {
+      chrome.contextMenus.create({
+        id, title: YTC.t(text), contexts: ['page', 'link', 'image', 'video'], documentUrlPatterns: ['https://www.youtube.com/*'],
+      })
+    }
+    syncMenu()
+  })
   start()
 })
 chrome.runtime.onStartup.addListener(start)

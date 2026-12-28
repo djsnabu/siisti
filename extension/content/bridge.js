@@ -90,7 +90,7 @@
         : /^\/live\/([\w-]{11})/.exec(location.pathname)?.[1]
       if (video) {
         const d = document.getElementById('movie_player').getPlayerResponse().videoDetails
-        return d.videoId === video && { id: d.channelId, name: d.author }
+        return d.videoId === video && { id: d.channelId, name: d.author, video: d.videoId, title: d.title }
       }
       const d = document.querySelector('ytd-browse:not([hidden])').data.metadata.channelMetadataRenderer
       return { id: d.externalId, name: d.title }

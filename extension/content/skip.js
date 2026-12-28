@@ -65,25 +65,11 @@
   document.addEventListener('emptied', event => { if (event.target.closest?.('#movie_player')) hideNotice() }, true)
 
   // --- Notice with an undo button ---------------------------------------------------------------
-  let notice = null, timer = 0
-  const hideNotice = () => { clearTimeout(timer); notice?.remove(); notice = null }
+  let removeNotice = null
+  const hideNotice = () => { removeNotice?.(); removeNotice = null }
   const showNotice = (player, segment, undo) => {
     hideNotice()
-    const text = document.createElement('span')
-    text.textContent = t('skip.' + segment.kind)
-    const button = document.createElement('button')
-    button.textContent = t('skip.undo')
-    button.addEventListener('click', () => { undo(); hideNotice() })
-    notice = document.createElement('div')
-    notice.className = 'ytc-notice'
-    notice.setAttribute('role', 'status')
-    notice.append(text, button)
-    // The player would take these as play, pause and fullscreen.
-    for (const type of ['click', 'dblclick', 'mousedown', 'pointerdown', 'keydown', 'keyup']) notice.addEventListener(type, e => e.stopPropagation())
-    player.prepend(notice) // first, so that Tab reaches it at once
-    // Stays while it is being pointed at or focused.
-    const expire = () => { if (notice?.matches(':hover, :focus-within')) timer = setTimeout(expire, 2000); else hideNotice() }
-    timer = setTimeout(expire, 6000)
+    removeNotice = YTC.notice(player, 'ytc-notice-player', t('skip.' + segment.kind), t('notice.undo'), undo)
   }
 
   const read = async () => {

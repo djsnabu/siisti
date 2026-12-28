@@ -54,6 +54,8 @@ ul.items { list-style: none; margin: 8px 0 0; padding: 0; }
 ul.items li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; }
 ul.items li + li { border-top: 1px solid var(--line); }
 ul.items li > div { min-width: 0; }
+ul.items .buttons { display: flex; align-items: center; gap: 12px; white-space: nowrap; font-size: 13px; }
+#report { margin: 6px 0 0; }
 .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* A fixed width: the browser opens the popup narrow and sizes it by this, so a limit tied to
@@ -76,6 +78,7 @@ ul.items li > div { min-width: 0; }
 .options h2 { font-size: 15px; }
 .options section { padding: 18px 0; }
 .options p { margin: 4px 0 0; }
+.options ul.items { max-height: 420px; overflow-y: auto; }
 textarea {
   width: 100%; min-height: 110px; margin-top: 10px; padding: 9px 11px; resize: vertical;
   border: 1px solid var(--edge); border-radius: 7px; background: var(--panel);
