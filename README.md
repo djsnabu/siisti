@@ -6,7 +6,9 @@ A browser extension that cleans up YouTube on the desktop: no Shorts, no AI vide
 
 It is made for Brave, and the interface is in English and Finnish. [Ohjeet suomeksi](README.fi.md)
 
-<img src="assets/popup.png" width="300" alt="The extension's menu with switches for Shorts, AI videos and the home page">
+![The YouTube home page before and after: clickbait thumbnails on the left, calm frames from the videos on the right](store/images/screenshot-1-en.png)
+
+<sub>The videos in the pictures are made up.</sub>
 
 ## Install
 
@@ -45,6 +47,10 @@ The page that opens after installing asks if you also want these, because they s
 Off by default: hiding old videos on the home page, skipping self-promotion, hiding watched videos, Mix playlists, shelves, suggestions, comments and live chat, and calming down SHOUTING titles.
 
 Right-click a video to block its channel. The popup lists what was filtered on the page and lets you always show a channel. Blocked words, the channel lists and backup are on the settings page.
+
+| See why a video was filtered | Skip the sponsor, keep the video |
+|---|---|
+| ![AI videos dimmed on the home page, with the reason on each](store/images/screenshot-3-en.png) | ![A sponsor segment was skipped, with an Undo button](store/images/screenshot-4-en.png) |
 
 ## Limits
 

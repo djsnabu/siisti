@@ -4,7 +4,9 @@
 
 Selainlisäosa, joka siivoaa YouTuben tietokoneella: ei Shortseja, ei AI-videoita, ei klikkikansikuvia. Se on tehty Bravelle, ja käyttöliittymä on suomeksi ja englanniksi. [In English](README.md)
 
-<img src="assets/popup.png" width="300" alt="Lisäosan valikko, jossa on kytkimet Shortseille, AI-videoille ja etusivulle">
+![YouTuben etusivu ennen ja jälkeen: vasemmalla klikkikansikuvia, oikealla rauhallisia ruutuja videoista](store/images/screenshot-1-fi.png)
+
+<sub>Kuvien videot ovat keksittyjä.</sub>
 
 ## Asennus
 
@@ -43,6 +45,10 @@ Asennuksen jälkeen aukeava sivu kysyy, haluatko myös nämä, koska ne lähett�
 Oletuksena pois: vanhojen videoiden piilotus etusivulta, tekijän oman mainonnan ohitus, katsottujen videoiden, Mix-soittolistojen, hyllyjen, ehdotusten, kommenttien ja livechatin piilotus sekä HUUTAVIEN otsikoiden rauhoitus.
 
 Estä kanava napsauttamalla sen videota hiiren oikealla painikkeella. Lisäosan valikko näyttää, mitä sivulta suodatettiin, ja siitä voit sallia kanavan pysyvästi. Estetyt sanat, kanavalistat ja varmuuskopio ovat asetussivulla.
+
+| Näet, miksi video suodatettiin | Sponsori ohi, video jatkuu |
+|---|---|
+| ![AI-videot himmennettyinä etusivulla, syy näkyy jokaisessa](store/images/screenshot-3-fi.png) | ![Sponsoripätkä ohitettiin, ja vieressä on Peru-painike](store/images/screenshot-4-fi.png) |
 
 ## Rajoitukset
 
