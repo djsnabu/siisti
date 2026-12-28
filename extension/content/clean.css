@@ -89,3 +89,9 @@ html[data-ytc-on~="liveChat"] ytd-watch-flexy[live-chat-present-and-expanded] #p
   background: #fff; color: #0f0f0f; font: inherit; cursor: pointer;
 }
 .ytc-notice button:focus-visible { outline: 2px solid #5cc9ad; outline-offset: 2px; }
+
+/* Skipped parts on the player's timeline: above the line itself, below the round handle. */
+.ytc-marks { position: absolute; z-index: 42; inset: 0; pointer-events: none; }
+.ytc-mark { position: absolute; top: 0; height: 100%; min-width: 3px; border-radius: 1px; background: #2fe0a5; }
+.ytc-mark-selfpromo, .ytc-mark-interaction { background: #ffd166; }
+.ad-showing .ytc-marks { display: none; }

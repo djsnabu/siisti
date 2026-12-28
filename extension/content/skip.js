@@ -1,6 +1,6 @@
 // Skips segments that the SponsorBlock community has marked in the video being watched.
 (() => {
-  const { segmentAt, cleanSettings, t } = YTC
+  const { segmentAt, segmentMarks, cleanSettings, t } = YTC
   const root = document.documentElement
   let kinds = []
   let video = '', segments = [], tries = 0, retryAt = 0
@@ -13,7 +13,7 @@
     let answer = null
     try { answer = await chrome.runtime.sendMessage({ type: 'segments', id }) } catch { /* the extension was reloaded */ }
     if (current !== visit) return
-    if (answer) segments = answer
+    if (answer) { segments = answer; drawMarks() }
     else if (tries < 3) retryAt = performance.now() + 15e3
   }
 
@@ -23,7 +23,7 @@
     if (!player) return
     if (player.classList.contains('ad-showing')) return hideNotice()
     const id = root.getAttribute('data-ytc-video') || ''
-    if (id !== video) { video = id; visit++; segments = []; tries = 0; retryAt = 0; hideNotice() }
+    if (id !== video) { video = id; visit++; segments = []; tries = 0; retryAt = 0; hideNotice(); drawMarks() }
     if (id && performance.now() >= retryAt) load(id)
     const media = event.target
     const segment = segmentAt(segments, media.currentTime, media.duration, kinds)
@@ -36,8 +36,30 @@
     showNotice(player, segment, () => {
       for (const s of segments) if (s.start < to && s.end > from) s.undone = true
       media.currentTime = from
+      drawMarks()
     })
   }, true)
+
+  // --- Marks on the timeline --------------------------------------------------------------------
+  // Shows what will be skipped. An undone segment loses its mark, because it is played.
+  let marks = null
+  const drawMarks = () => {
+    const bar = document.querySelector('#movie_player .ytp-progress-bar')
+    const media = document.querySelector('#movie_player video')
+    const list = bar && media ? segmentMarks(segments, media.duration, kinds) : []
+    if (!list.length) { marks?.remove(); marks = null; return }
+    marks ??= Object.assign(document.createElement('div'), { className: 'ytc-marks' })
+    marks.replaceChildren(...list.map(({ kind, left, width }) => {
+      const mark = document.createElement('div')
+      mark.className = 'ytc-mark ytc-mark-' + kind
+      mark.style.left = left + '%'
+      mark.style.width = width + '%'
+      return mark
+    }))
+    if (marks.parentElement !== bar) bar.append(marks)
+  }
+  // The length can be known or corrected only after the segments have arrived.
+  document.addEventListener('durationchange', event => { if (event.target.closest?.('#movie_player')) drawMarks() }, true)
 
   // The player is loading something else, so Undo would move the wrong video.
   document.addEventListener('emptied', event => { if (event.target.closest?.('#movie_player')) hideNotice() }, true)
@@ -68,6 +90,7 @@
     const s = cleanSettings((await chrome.storage.local.get('settings')).settings)
     kinds = !s.enabled ? [] : [...(s.sponsors ? ['sponsor'] : []), ...(s.selfPromo ? ['selfpromo', 'interaction'] : [])]
     if (!kinds.length) hideNotice()
+    drawMarks()
   }
   chrome.storage.local.onChanged.addListener(changes => { if (changes.settings) read() })
   read()

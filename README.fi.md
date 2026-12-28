@@ -40,7 +40,7 @@ Oletuksena päällä:
 Asennuksen jälkeen aukeava sivu kysyy, haluatko myös nämä, koska ne lähettävät jotain näkemistäsi videoista:
 
 - **YouTuben AI-merkintä:** piilottaa videot, jotka YouTube on itse merkinnyt tekoälyllä tehdyiksi.
-- **Sponsoripätkät** ohitetaan, ja ohituksen voi perua. Tiedot tulevat [SponsorBlock](https://sponsor.ajay.app/)-yhteisöltä.
+- **Sponsoripätkät** ohitetaan, ja ohituksen voi perua. Ne näkyvät vihreinä soittimen aikajanalla. Tiedot tulevat [SponsorBlock](https://sponsor.ajay.app/)-yhteisöltä.
 
 Oletuksena pois: vanhojen videoiden piilotus etusivulta, tekijän oman mainonnan ohitus, katsottujen videoiden, Mix-soittolistojen, hyllyjen, ehdotusten, kommenttien ja livechatin piilotus sekä HUUTAVIEN otsikoiden rauhoitus.
 

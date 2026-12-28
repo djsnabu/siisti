@@ -139,9 +139,15 @@ globalThis.YTC = globalThis.YTC || {}
       .map(s => ({ kind: s.category, start: s.segment[0], end: s.segment[1], length: +s.videoDuration || 0 }))
       .sort((a, b) => a.start - b.start)
   }
-  // The segment being played. Segments made for a different cut of the video are ignored.
-  const segmentAt = (segments, time, duration, kinds) => segments.find(s => kinds.includes(s.kind) && !s.undone
-    && time >= s.start && time < Math.min(s.end, duration) - 0.3 && (!s.length || Math.abs(s.length - duration) <= 2))
+  // Segments made for a different cut of the video are ignored.
+  const applies = (s, duration, kinds) => kinds.includes(s.kind) && !s.undone && (!s.length || Math.abs(s.length - duration) <= 2)
+  // The segment being played.
+  const segmentAt = (segments, time, duration, kinds) => segments.find(s => applies(s, duration, kinds)
+    && time >= s.start && time < Math.min(s.end, duration) - 0.3)
+  // Places on the timeline, as percentages of the video's length.
+  const segmentMarks = (segments, duration, kinds) => !(duration > 0 && duration < Infinity) ? [] : segments
+    .filter(s => applies(s, duration, kinds) && s.start < duration)
+    .map(s => ({ kind: s.kind, left: s.start / duration * 100, width: (Math.min(s.end, duration) - s.start) / duration * 100 }))
 
   // --- Keywords -----------------------------------------------------------------------------
   // Whole words; "politiik*" also matches endings.
@@ -176,7 +182,7 @@ globalThis.YTC = globalThis.YTC || {}
     })
   }
 
-  Object.assign(YTC, { videoId, shortId, isFeedPage, ageInYears, isAiTitle, isAboutAi, readAiLabel, packIds, packedCount, packedHas, readSegments, segmentAt, keywordMatcher, calmTitle })
+  Object.assign(YTC, { videoId, shortId, isFeedPage, ageInYears, isAiTitle, isAboutAi, readAiLabel, packIds, packedCount, packedHas, readSegments, segmentAt, segmentMarks, keywordMatcher, calmTitle })
 })()
 
 if (typeof module !== 'undefined') module.exports = globalThis.YTC

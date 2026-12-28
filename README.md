@@ -42,7 +42,7 @@ On by default:
 The page that opens after installing asks if you also want these, because they send something about the videos you see:
 
 - **YouTube's AI label:** hides videos that YouTube itself has labelled as AI.
-- **Sponsor segments** are skipped, with an Undo button. The data comes from the [SponsorBlock](https://sponsor.ajay.app/) community.
+- **Sponsor segments** are skipped, with an Undo button. They are marked in green on the player's timeline. The data comes from the [SponsorBlock](https://sponsor.ajay.app/) community.
 
 Off by default: hiding old videos on the home page, skipping self-promotion, hiding watched videos, Mix playlists, shelves, suggestions, comments and live chat, and calming down SHOUTING titles.
 
