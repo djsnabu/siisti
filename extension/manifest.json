@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Siisti",
+  "version": "1.2.0",
+  "description": "__MSG_description__",
+  "default_locale": "en",
+  "minimum_chrome_version": "128",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "ui/popup.html", "default_title": "Siisti" },
+  "options_ui": { "page": "ui/options.html", "open_in_tab": true },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "alarms", "contextMenus", "declarativeNetRequest"],
+  "host_permissions": [
+    "https://*.youtube.com/*",
+    "https://*.ytimg.com/*",
+    "https://raw.githubusercontent.com/Override92/AiSList/*",
+    "https://sponsor.ajay.app/api/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content/bridge.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "css": ["content/clean.css"],
+      "js": ["lib/i18n.js", "lib/settings.js", "lib/logic.js", "content/content.js", "content/skip.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      { "id": "frame1", "enabled": false, "path": "rules/frame1.json" },
+      { "id": "frame2", "enabled": true, "path": "rules/frame2.json" },
+      { "id": "frame3", "enabled": false, "path": "rules/frame3.json" },
+      { "id": "blank", "enabled": false, "path": "rules/blank.json" }
+    ]
+  },
+  "web_accessible_resources": [
+    { "resources": ["rules/blank.svg"], "matches": ["https://*.youtube.com/*"] }
+  ]
+}

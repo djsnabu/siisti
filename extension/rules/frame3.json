@@ -1,0 +1,193 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "regexSubstitution": "https://i.ytimg.com/vi_webp/\\1/hq720_3.webp"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://i[0-9]?\\.ytimg\\.com/vi(?:_webp)?/([^/]+)/(?:hq720|maxresdefault|sddefault)(?:_custom_\\d+|_live)?\\.(?:jpg|webp)(?:\\?.*)?$",
+      "resourceTypes": [
+        "image"
+      ],
+      "initiatorDomains": [
+        "youtube.com"
+      ],
+      "excludedInitiatorDomains": [
+        "studio.youtube.com",
+        "music.youtube.com"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "regexSubstitution": "https://i.ytimg.com/vi_webp/\\1/hq720_3.webp"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://i[0-9]?\\.ytimg\\.com/vi(?:_webp)?/([^/]+)/(?:oardefault|sardefault)(?:_custom_\\d+|_live)?\\.(?:jpg|webp)(?:\\?.*)?$",
+      "resourceTypes": [
+        "image"
+      ],
+      "initiatorDomains": [
+        "youtube.com"
+      ],
+      "excludedInitiatorDomains": [
+        "studio.youtube.com",
+        "music.youtube.com"
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "regexSubstitution": "https://i.ytimg.com/vi_webp/\\1/hq3.webp"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://i[0-9]?\\.ytimg\\.com/vi(?:_webp)?/([^/]+)/(?:hqdefault|mqdefault|default|0)(?:_custom_\\d+|_live)?\\.(?:jpg|webp)(?:\\?.*)?$",
+      "resourceTypes": [
+        "image"
+      ],
+      "initiatorDomains": [
+        "youtube.com"
+      ],
+      "excludedInitiatorDomains": [
+        "studio.youtube.com",
+        "music.youtube.com"
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "regexSubstitution": "https://i.ytimg.com/vi_webp/\\1/hq720_3.webp"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://i[0-9]?\\.ytimg\\.com/vi_lc(?:_webp)?/([^/]+)/(?:hq720|maxresdefault|sddefault)[^/]*$",
+      "resourceTypes": [
+        "image"
+      ],
+      "initiatorDomains": [
+        "youtube.com"
+      ],
+      "excludedInitiatorDomains": [
+        "studio.youtube.com",
+        "music.youtube.com"
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "regexSubstitution": "https://i.ytimg.com/vi_webp/\\1/hq3.webp"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://i[0-9]?\\.ytimg\\.com/vi_lc(?:_webp)?/([^/]+)/(?:hqdefault|mqdefault|default|0)[^/]*$",
+      "resourceTypes": [
+        "image"
+      ],
+      "initiatorDomains": [
+        "youtube.com"
+      ],
+      "excludedInitiatorDomains": [
+        "studio.youtube.com",
+        "music.youtube.com"
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "regexSubstitution": "https://i.ytimg.com/vi_webp/\\1/hq3.webp"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://i\\.ytimg\\.com/vi_webp/([^/]+)/hq720_3\\.webp$",
+      "resourceTypes": [
+        "image"
+      ],
+      "initiatorDomains": [
+        "youtube.com"
+      ],
+      "excludedInitiatorDomains": [
+        "studio.youtube.com",
+        "music.youtube.com"
+      ],
+      "responseHeaders": [
+        {
+          "header": "content-length",
+          "values": [
+            "552",
+            "1097"
+          ]
+        },
+        {
+          "header": "cache-control",
+          "values": [
+            "*max-age=30"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 7,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/rules/blank.svg"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://i\\.ytimg\\.com/vi_webp/[^/]+/hq3\\.webp$",
+      "resourceTypes": [
+        "image"
+      ],
+      "initiatorDomains": [
+        "youtube.com"
+      ],
+      "excludedInitiatorDomains": [
+        "studio.youtube.com",
+        "music.youtube.com"
+      ],
+      "responseHeaders": [
+        {
+          "header": "content-length",
+          "values": [
+            "552",
+            "1097"
+          ]
+        },
+        {
+          "header": "cache-control",
+          "values": [
+            "*max-age=30"
+          ]
+        }
+      ]
+    }
+  }
+]

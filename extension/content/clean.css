@@ -1,0 +1,88 @@
+/* Every rule depends on a word in <html data-ytc-on="...">, which content.js writes from the settings. */
+
+[data-ytc="hide"], [data-ytc-empty],
+[data-ytc-full] > #contents > ytd-continuation-item-renderer { display: none !important; }
+
+[data-ytc="dim"] { position: relative; }
+[data-ytc="dim"] > * { opacity: .18; transition: opacity .15s; }
+/* The hover preview covers the card, but YouTube leaves its anchor on the thumbnail. */
+[data-ytc="dim"]:is(:hover, :has([style*="--ytd-video-preview-anchor"])) > * { opacity: 1; }
+[data-ytc="dim"]::before {
+  content: attr(data-ytc-why);
+  position: absolute; z-index: 3; top: 8px; left: 8px;
+  padding: 3px 8px; border-radius: 6px;
+  background: #0f0f0f; color: #fff; font: 500 12px/1.4 Roboto, Arial, sans-serif;
+  pointer-events: none;
+}
+
+/* Cards that link to /watch although they are Shorts are found in content.js. */
+html[data-ytc-on~="shorts"] {
+  ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2,
+  ytd-reel-shelf-renderer, ytd-reel-item-renderer,
+  ytd-rich-shelf-renderer[is-shorts]:not(:has(a[href^="/watch"])),
+  ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model):not(:has(a[href^="/watch"])),
+  grid-shelf-view-model:has(ytm-shorts-lockup-view-model):not(:has(a[href^="/watch"])),
+  ytd-item-section-renderer[page-subtype="channels"]:has(> #contents > ytd-reel-shelf-renderer),
+  ytd-rich-item-renderer:has(ytm-shorts-lockup-view-model, a#thumbnail[href^="/shorts/"], a.ytLockupViewModelContentImage[href^="/shorts/"]),
+  ytd-video-renderer:has(a#thumbnail[href^="/shorts/"]),
+  ytd-grid-video-renderer:has(a#thumbnail[href^="/shorts/"]),
+  ytd-compact-video-renderer:has(a#thumbnail[href^="/shorts/"]),
+  yt-lockup-view-model:has(a.ytLockupViewModelContentImage[href^="/shorts/"]),
+  ytd-guide-entry-renderer:has(> a#endpoint[title="Shorts"]),
+  ytd-mini-guide-entry-renderer:has(> a#endpoint[href^="/shorts"]),
+  yt-tab-shape[tab-title="Shorts"] { display: none !important; }
+}
+
+/* The autoplay card aligns its image to the top, which shows the black bar of a 4:3 frame. */
+html[data-ytc-on~="thumbs"] .ytp-autonav-endscreen-upnext-thumbnail { background-position: center !important; }
+
+html[data-ytc-on~="endscreen"] #movie_player {
+  .ytp-ce-element, .ytp-ce-hide-button-container, .html5-endscreen,
+  .ytp-fullscreen-grid, .ytp-fullscreen-grid-stills-container { display: none !important; }
+}
+
+html[data-ytc-on~="ytAi"] {
+  button-view-model.you-chat-entrypoint-button, .you-chat-entrypoint-button,
+  yt-video-description-youchat-section-view-model,
+  ytd-engagement-panel-section-list-renderer[target-id="PAyouchat"],
+  ytd-engagement-panel-section-list-renderer[target-id="PAai_companion"],
+  ytd-expandable-metadata-renderer:has(video-summary-content-view-model),
+  ytd-overview-answer-view-model, yt-ai-search-result-section-renderer,
+  ytd-ai-companion-shelf-view-model, yt-video-overview-view-model,
+  yt-chip-cloud-chip-renderer[chip-style="STYLE_AI_MODE_CHIP"] { display: none !important; }
+}
+
+html[data-ytc-on~="promos"] {
+  ytd-merch-shelf-renderer, ytd-ticket-shelf-renderer, #ticket-shelf,
+  ytd-feed-nudge-renderer, ytd-statement-banner-renderer,
+  ytd-rich-item-renderer:has(ytd-mini-game-card-view-model),
+  ytd-rich-section-renderer:has(ytd-mini-game-card-view-model),
+  ytd-guide-entry-renderer:has(> a#endpoint[href="/playables"]) { display: none !important; }
+}
+
+/* start_radio alone also matches ordinary music videos; only real mixes have the stacked thumbnail. */
+html[data-ytc-on~="mixes"] {
+  yt-lockup-view-model:has(yt-collection-thumbnail-view-model):has(a[href*="start_radio=1"]),
+  ytd-rich-item-renderer:has(yt-collection-thumbnail-view-model):has(a[href*="start_radio=1"]),
+  ytd-radio-renderer { display: none !important; }
+}
+
+html[data-ytc-on~="homeShelves"] ytd-browse[page-subtype="home"] ytd-rich-section-renderer,
+html[data-ytc-on~="searchShelves"] ytd-search ytd-shelf-renderer,
+html[data-ytc-on~="related"] ytd-watch-flexy #related,
+html[data-ytc-on~="comments"] ytd-watch-flexy ytd-comments,
+html[data-ytc-on~="comments"] ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-comments-section"],
+html[data-ytc-on~="liveChat"] ytd-watch-flexy #chat-container,
+html[data-ytc-on~="liveChat"] ytd-watch-flexy[live-chat-present-and-expanded] #panels-full-bleed-container { display: none !important; }
+
+.ytc-notice {
+  position: absolute; z-index: 70; right: 16px; bottom: 76px;
+  display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px;
+  border-radius: 8px; background: rgb(15 15 15 / .92); color: #fff;
+  font: 500 14px/1.4 Roboto, Arial, sans-serif;
+}
+.ytc-notice button {
+  padding: 6px 12px; border: 0; border-radius: 6px;
+  background: #fff; color: #0f0f0f; font: inherit; cursor: pointer;
+}
+.ytc-notice button:focus-visible { outline: 2px solid #5cc9ad; outline-offset: 2px; }

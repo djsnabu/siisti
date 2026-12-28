@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title data-text="options.title">Siisti</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="options">
+  <div class="top">
+    <h1><label for="enabled">Siisti</label></h1>
+    <input type="checkbox" id="enabled">
+  </div>
+
+  <section>
+    <h2 data-text="options.blocked"></h2>
+    <p class="muted" data-text="options.blockedHelp"></p>
+    <ul class="items" id="blocked"></ul>
+  </section>
+
+  <section>
+    <h2 data-text="options.allowed"></h2>
+    <p class="muted" data-text="options.allowedHelp"></p>
+    <ul class="items" id="allowed"></ul>
+  </section>
+
+  <section>
+    <h2><label for="keywords" data-text="options.words"></label></h2>
+    <p class="muted" data-text="options.wordsHelp"></p>
+    <textarea id="keywords" spellcheck="false"></textarea>
+    <div class="actions"><button id="saveKeywords" data-text="options.saveWords"></button> <span id="keywordStatus" role="status" class="muted"></span></div>
+  </section>
+
+  <section>
+    <h2 data-text="options.list"></h2>
+    <p id="listStatus" role="status"></p>
+    <p class="muted small"><span data-text="options.listCredit"></span> <a href="https://github.com/Override92/AiSList" target="_blank" rel="noreferrer">AiSList</a></p>
+    <p class="muted small"><span data-text="options.sponsorCredit"></span> <a href="https://sponsor.ajay.app/" target="_blank" rel="noreferrer">sponsor.ajay.app</a></p>
+    <div class="actions"><button id="updateList" data-text="options.updateList"></button></div>
+  </section>
+
+  <section>
+    <h2 data-text="options.backup"></h2>
+    <p class="muted" data-text="options.backupHelp"></p>
+    <div class="actions">
+      <button id="export" data-text="options.export"></button>
+      <button id="import" data-text="options.import"></button>
+      <input type="file" id="file" accept="application/json,.json" hidden>
+      <span id="backupStatus" role="status" class="muted"></span>
+    </div>
+  </section>
+
+  <div class="settings"></div>
+
+  <script src="../lib/i18n.js"></script>
+  <script src="../lib/settings.js"></script>
+  <script src="ui.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

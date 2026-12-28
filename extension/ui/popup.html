@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Siisti</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+  <div class="top">
+    <h1><label for="enabled">Siisti</label></h1>
+    <input type="checkbox" id="enabled">
+  </div>
+
+  <div id="notice" role="status">
+    <section id="reload" hidden>
+      <span></span>
+      <button class="main" data-text="popup.reloadNow"></button>
+    </section>
+  </div>
+
+  <section id="channel" hidden>
+    <div class="row">
+      <span class="name"></span>
+      <button></button>
+    </div>
+  </section>
+
+  <details id="hidden" hidden>
+    <summary></summary>
+    <ul class="items"></ul>
+  </details>
+
+  <div class="settings"></div>
+
+  <section><button id="options" data-text="popup.options"></button></section>
+
+  <script src="../lib/i18n.js"></script>
+  <script src="../lib/settings.js"></script>
+  <script src="ui.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
