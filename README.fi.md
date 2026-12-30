@@ -4,11 +4,13 @@
 
 Selainlisäosa, joka siivoaa YouTuben tietokoneella: ei Shortseja, ei AI-videoita, ei klikkikansikuvia. Se on tehty Bravelle, ja käyttöliittymä on suomeksi ja englanniksi. [In English](README.md)
 
+**[Asenna Siisti Braveen tai Chromeen](https://chromewebstore.google.com/detail/dbmbmaomfkfcohgldiaggacmondklbcm)** Chrome Web Storesta. Lisäosa päivittyy automaattisesti. Lataa avoimet YouTube-välilehdet uudelleen asennuksen jälkeen.
+
 ![YouTuben etusivu ennen ja jälkeen: vasemmalla klikkikansikuvia, oikealla rauhallisia ruutuja videoista](store/images/screenshot-1-fi.png)
 
 <sub>Kuvien videot ovat keksittyjä.</sub>
 
-## Asennus
+## Asennus käsin GitHubista
 
 1. Lataa `siisti.zip` [uusimmasta julkaisusta](https://github.com/djsnabu/siisti/releases/latest) ja pura se pysyvään paikkaan.
 2. Avaa `brave://extensions` (Chromessa `chrome://extensions`) ja laita **Kehittäjätila** päälle.

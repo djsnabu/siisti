@@ -6,11 +6,13 @@ A browser extension that cleans up YouTube on the desktop: no Shorts, no AI vide
 
 It is made for Brave, and the interface is in English and Finnish. [Ohjeet suomeksi](README.fi.md)
 
+**[Install Siisti in Brave or Chrome](https://chromewebstore.google.com/detail/dbmbmaomfkfcohgldiaggacmondklbcm)** from the Chrome Web Store. Updates are automatic. Reload any open YouTube tabs after installing.
+
 ![The YouTube home page before and after: clickbait thumbnails on the left, calm frames from the videos on the right](store/images/screenshot-1-en.png)
 
 <sub>The videos in the pictures are made up.</sub>
 
-## Install
+## Manual installation from GitHub
 
 1. Download `siisti.zip` from the [latest release](https://github.com/djsnabu/siisti/releases/latest) and extract it somewhere permanent.
 2. Open `brave://extensions` (in Chrome `chrome://extensions`) and turn on **Developer mode**.
