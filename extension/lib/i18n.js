@@ -1,178 +1,30 @@
-// All visible text, as [English, Finnish]. chrome.i18n always follows the browser language,
-// so it is used only for the manifest: here the user can choose the language.
-globalThis.YTC = globalThis.YTC || {}
+// The manifest follows the browser. The UI can use a different language.
 ;(() => {
-  const TEXT = {
-    'main.switch': ['Siisti on or off', 'Siisti päällä tai pois'],
-    'main.paused': ['Siisti is off. YouTube looks the way it normally does.', 'Siisti on pois päältä. YouTube näkyy tavallisena.'],
-
-    'group.shorts': ['Shorts', 'Shorts'],
-    'group.ai': ['AI videos', 'AI-videot'],
-    'group.home': ['Home page', 'Etusivu'],
-    'group.thumbs': ['Thumbnails and titles', 'Kansikuvat ja otsikot'],
-    'group.playback': ['Playback', 'Toisto'],
-    'group.more': ['More clean-up', 'Muu siivous'],
-    'group.language': ['Language', 'Kieli'],
-
-    'set.shorts': ['Remove Shorts', 'Poista Shortsit'],
-    'set.shorts.hint': ['Home, search, sidebar, channels and menu', 'Etusivu, haku, sivupalkki, kanavat ja valikko'],
-    'set.shortsRedirect': ['Open Shorts links as normal videos', 'Avaa Shorts-linkit tavallisina videoina'],
-    'set.aiLabel': ['YouTube’s AI label', 'YouTuben AI-merkintä'],
-    'set.aiLabel.hint': ['Sends the ids of videos on and near your screen to YouTube, without your sign-in details', 'Lähettää ruudulla ja sen lähellä olevien videoiden tunnisteet YouTubelle ilman kirjautumistietojasi'],
-    'set.aiList': ['Community list of AI channels', 'Yhteisön AI-kanavalista'],
-    'set.aiList.hint': ['AiSList, updated once a day', 'AiSList, päivittyy kerran päivässä'],
-    'set.aiTitle': ['Title says it is AI', 'Otsikon mukaan AI:lla tehty'],
-    'set.aiTitle.hint': ['For example “(AI Cover)” or “Made with Sora”', 'Esimerkiksi ”(AI Cover)” tai ”Made with Sora”'],
-    'set.aiAction': ['Videos found', 'Löydetyt videot'],
-    'set.aiAction=hide': ['Hide', 'Piilota'],
-    'set.aiAction=dim': ['Dim and show the reason', 'Himmennä ja näytä syy'],
-    'set.channelLimit': ['Videos from one channel', 'Videoita samalta kanavalta'],
-    'set.channelLimit=1': ['At most 1', 'Enintään 1'],
-    'set.channelLimit=2': ['At most 2', 'Enintään 2'],
-    'set.channelLimit=3': ['At most 3', 'Enintään 3'],
-    'set.channelLimit=5': ['At most 5', 'Enintään 5'],
-    'set.channelLimit=off': ['No limit', 'Ei rajaa'],
-    'set.maxAge': ['Hide old videos', 'Piilota vanhat videot'],
-    'set.maxAge.hint': ['Works in the most common YouTube languages', 'Toimii YouTuben yleisimmillä kielillä'],
-    'set.maxAge=1': ['1 year or older', 'Vähintään 1 vuoden vanhat'],
-    'set.maxAge=2': ['2 years or older', 'Vähintään 2 vuotta vanhat'],
-    'set.maxAge=5': ['5 years or older', 'Vähintään 5 vuotta vanhat'],
-    'set.maxAge=off': ['Show all', 'Näytä kaikki'],
-    'set.thumbs': ['Thumbnail', 'Kansikuva'],
-    'set.thumbs.hint': ['The moving preview still plays when you point at a video', 'Liikkuva esikatselu toimii edelleen, kun viet hiiren videon päälle'],
-    'set.thumbs=frame1': ['Frame from early in the video', 'Ruutu videon alusta'],
-    'set.thumbs=frame2': ['Frame from the middle', 'Ruutu videon keskeltä'],
-    'set.thumbs=frame3': ['Frame from late in the video', 'Ruutu videon lopusta'],
-    'set.thumbs=blank': ['No image', 'Ei kuvaa'],
-    'set.thumbs=off': ['Original thumbnail', 'Alkuperäinen kansikuva'],
-    'set.calmTitles': ['Calm down SHOUTING titles', 'Rauhoita HUUTAVAT otsikot'],
-    'set.sponsors': ['Skip sponsor segments', 'Ohita sponsoripätkät'],
-    'set.sponsors.hint': ['Shown in green on the player’s timeline. Sends the first 5 characters of the watched video’s hashed id to SponsorBlock', 'Näkyvät vihreinä soittimen aikajanalla. Lähettää SponsorBlockille 5 ensimmäistä merkkiä katsomasi videon tunnisteen tiivisteestä'],
-    'set.selfPromo': ['Skip self-promotion too', 'Ohita myös oma mainonta'],
-    'set.selfPromo.hint': ['Own products and “like and subscribe” reminders, shown in yellow. Asks SponsorBlock the same way', 'Omat tuotteet ja ”tykkää ja tilaa” -muistutukset, näkyvät keltaisina. Kysyy SponsorBlockilta samalla tavalla'],
-    'set.autoplayOff': ['Turn autoplay off', 'Automaattinen toisto pois'],
-    'set.endscreen': ['Hide end screen suggestions', 'Piilota loppuruudun ehdotukset'],
-    'set.originalAudio': ['Original audio instead of dubbing', 'Alkuperäinen ääni dubbauksen sijaan'],
-    'set.ytAi': ['Hide YouTube’s own AI features', 'Piilota YouTuben omat AI-toiminnot'],
-    'set.ytAi.hint': ['Ask button and AI summaries', 'Kysy-painike ja tekoälytiivistelmät'],
-    'set.promos': ['Hide games, products and YouTube’s banners', 'Piilota pelit, tuotteet ja YouTuben bannerit'],
-    'set.watched': ['Hide watched videos', 'Piilota jo katsotut'],
-    'set.watched.hint': ['Home, subscriptions and suggestions', 'Etusivu, tilaukset ja ehdotukset'],
-    'set.mixes': ['Hide Mix playlists', 'Piilota Mix-soittolistat'],
-    'set.homeShelves': ['Hide shelves', 'Piilota hyllyt'],
-    'set.homeShelves.hint': ['Extra rows such as news and themes', 'Ylimääräiset rivit, kuten uutiset ja teemat'],
-    'set.searchShelves': ['Hide extra shelves in search', 'Piilota haun lisähyllyt'],
-    'set.related': ['Hide suggestions next to the video', 'Piilota ehdotukset videon vierestä'],
-    'set.comments': ['Hide comments', 'Piilota kommentit'],
-    'set.liveChat': ['Hide live chat', 'Piilota livechat'],
-    'set.lang': ['Language of this extension', 'Lisäosan kieli'],
-    'set.lang=auto': ['Same as the browser', 'Sama kuin selaimessa'],
-    'set.lang=en': ['English', 'English'],
-    'set.lang=fi': ['Suomi', 'Suomi'],
-
-    'why.shorts': ['Shorts', 'Shorts'],
-    'why.channel': ['Blocked channel', 'Estetty kanava'],
-    'why.marked': ['You marked this as AI', 'Merkitsit tämän AI-videoksi'],
-    'why.word': ['Blocked word', 'Estetty sana'],
-    'why.watched': ['Watched', 'Katsottu'],
-    'why.label': ['YouTube’s AI label', 'YouTuben AI-merkintä'],
-    'why.title': ['Title says it is AI', 'Otsikon mukaan AI:lla tehty'],
-    'why.list': ['On the AI channel list', 'AI-kanavalistalla'],
-
-    'why.old': ['Old video', 'Vanha video'],
-    'why.many': ['Channel limit reached', 'Kanavan raja täynnä'],
-
-    'skip.sponsor': ['Sponsor segment skipped', 'Sponsoripätkä ohitettu'],
-    'skip.selfpromo': ['Self-promotion skipped', 'Oma mainonta ohitettu'],
-    'skip.interaction': ['Reminder skipped', 'Muistutus ohitettu'],
-
-    'report.link': ['Report channel to AiSList', 'Ilmoita kanava AiSListille'],
-    'report.help': ['Opens a form on GitHub. Nothing is sent until you submit it there.', 'Avaa lomakkeen GitHubissa. Mitään ei lähetetä, ennen kuin lähetät sen siellä.'],
-
-    'notice.undo': ['Undo', 'Peru'],
-    'notice.blocked': ['Channel blocked: {0}', 'Kanava estetty: {0}'],
-    'notice.marked': ['Marked as an AI video', 'Merkitty AI-videoksi'],
-    'notice.many': ['You have marked {0} AI videos from this channel: {1}', 'Olet merkinnyt {0} AI-videota tältä kanavalta: {1}'],
-
-    'popup.reload': ['Images change when the page is reloaded.', 'Kuvat vaihtuvat, kun lataat sivun uudelleen.'],
-    'popup.start': ['Reload this page to start Siisti on it.', 'Siisti käynnistyy, kun lataat sivun uudelleen.'],
-    'popup.reloadNow': ['Reload', 'Lataa uudelleen'],
-    'popup.block': ['Block channel', 'Estä kanava'],
-    'popup.unblock': ['Unblock', 'Poista esto'],
-    'popup.thisVideo': ['This video', 'Tämä video'],
-    'popup.mark': ['Mark as AI', 'Merkitse AI:ksi'],
-    'popup.unmark': ['Remove AI mark', 'Poista AI-merkintä'],
-    'popup.filtered': ['Filtered on this page: {0}', 'Suodatettu tällä sivulla: {0}'],
-    'popup.always': ['Always show', 'Näytä aina'],
-    'popup.alwaysChannel': ['Always show {0}', 'Näytä aina kanava {0}'],
-    'popup.allowed': ['Allowed', 'Sallittu'],
-    'popup.options': ['Settings', 'Asetukset'],
-
-    'welcome.title': ['Welcome to Siisti', 'Tervetuloa Siistiin'],
-    'welcome.ready': ['Siisti is on. Shorts, clickbait thumbnails and channels known for AI videos disappear the next time you open or reload YouTube.', 'Siisti on päällä. Shortsit, klikkikansikuvat ja AI-videoista tunnetut kanavat katoavat, kun avaat YouTuben tai lataat sen uudelleen.'],
-    'welcome.pin': ['Pin Siisti from the puzzle piece next to the address bar. You find all settings in its menu.', 'Kiinnitä Siisti näkyviin osoiterivin vieressä olevasta palapelin palasta. Kaikki asetukset löytyvät sen valikosta.'],
-    'welcome.ask': ['Do you want these too?', 'Haluatko nämäkin käyttöön?'],
-    'welcome.askHelp': ['These two work only if Siisti may ask another service about the videos you see. They are off until you turn them on, and you can change your mind at any time.', 'Nämä kaksi toimivat vain, jos Siisti saa kysyä näkemistäsi videoista toiselta palvelulta. Ne ovat pois päältä, kunnes laitat ne päälle, ja voit muuttaa mielesi milloin vain.'],
-    'welcome.allow': ['Turn both on', 'Laita molemmat päälle'],
-    'welcome.skip': ['Continue without them', 'Jatka ilman niitä'],
-    'welcome.bothOn': ['Both are on.', 'Molemmat ovat päällä.'],
-    'welcome.oneOn': ['One of them is on.', 'Toinen niistä on päällä.'],
-    'welcome.bothOff': ['Both are off.', 'Molemmat ovat pois päältä.'],
-    'welcome.stored': ['What stays on your computer', 'Mitä koneellesi jää'],
-    'welcome.storedHelp': ['Your settings, a list of AI channels and, if you turn on YouTube’s AI label, the ids of checked videos for up to 30 days. The maker of Siisti receives none of this.', 'Asetuksesi, lista AI-kanavista ja, jos laitat YouTuben AI-merkinnän päälle, tarkistettujen videoiden tunnisteet enintään 30 päivän ajan. Siistin tekijä ei saa näistä mitään.'],
-    'welcome.policy': ['Privacy policy', 'Tietosuojaseloste'],
-
-    'options.title': ['Siisti settings', 'Siisti: asetukset'],
-    'options.blocked': ['Blocked channels', 'Estetyt kanavat'],
-    'options.blockedHelp': ['To block a channel, right-click one of its videos on YouTube.', 'Estä kanava napsauttamalla sen videota YouTubessa hiiren oikealla painikkeella.'],
-    'options.allowed': ['Always shown channels', 'Aina näytettävät kanavat'],
-    'options.allowedHelp': ['AI filters, blocked words and the Home page limits do not apply to these channels.', 'AI-suodattimet, estetyt sanat ja etusivun rajat eivät koske näitä kanavia.'],
-    'options.marked': ['Videos you marked as AI', 'AI-videoiksi merkitsemäsi videot'],
-    'options.markedHelp': ['Right-click a video on YouTube to mark it. Marks stay on this computer. If a channel makes AI videos, you can also report it to AiSList: people check the reports there, and accepted channels are hidden for everyone who uses the list. You need a GitHub account.', 'Merkitse video napsauttamalla sitä YouTubessa hiiren oikealla painikkeella. Merkinnät pysyvät tällä koneella. Jos kanava tekee AI-videoita, voit myös ilmoittaa sen AiSListille: ihmiset tarkistavat ilmoitukset siellä, ja hyväksytyt kanavat piilotetaan kaikilta listan käyttäjiltä. Tarvitset GitHub-tunnuksen.'],
-    'options.noVideos': ['No videos.', 'Ei videoita.'],
-    'options.none': ['No channels.', 'Ei kanavia.'],
-    'options.remove': ['Remove', 'Poista'],
-    'options.removeChannel': ['Remove {0}', 'Poista {0}'],
-    'options.words': ['Blocked words', 'Estetyt sanat'],
-    'options.wordsHelp': ['One per line. A video is hidden when the word is in its title. An asterisk also matches longer words: politic*', 'Yksi sana riville. Video piilotetaan, jos sana on otsikossa. Tähti löytää myös taivutukset: politiik*'],
-    'options.saveWords': ['Save words', 'Tallenna sanat'],
-    'options.wordsChanged': ['The saved words were changed elsewhere. Saving replaces them.', 'Tallennetut sanat muuttuivat toisaalla. Tallennus korvaa ne.'],
-    'options.saved': ['Saved.', 'Tallennettu.'],
-    'options.list': ['AI channel list', 'AI-kanavalista'],
-    'options.listStatus': ['{0} channels, checked {1}.', '{0} kanavaa, tarkistettu {1}.'],
-    'options.listMissing': ['The list has not been downloaded yet.', 'Listaa ei ole vielä ladattu.'],
-    'options.listError': ['The latest update failed: {0}.', 'Viimeisin päivitys epäonnistui: {0}.'],
-    'options.listCredit': ['Channel data (licence CC BY-NC 4.0):', 'Kanavatiedot (lisenssi CC BY-NC 4.0):'],
-    'options.updateList': ['Update the list now', 'Päivitä lista nyt'],
-    'options.updating': ['Updating…', 'Päivitetään…'],
-    'options.sponsorCredit': ['Uses SponsorBlock data licensed under CC BY-NC-SA 4.0 from', 'Käyttää SponsorBlockin tietoja, lisenssi CC BY-NC-SA 4.0:'],
-    'options.support': ['Siisti is free, and every feature is open to everyone. If you like it, you can', 'Siisti on ilmainen, ja kaikki ominaisuudet ovat kaikille avoimia. Jos pidät siitä, voit'],
-    'options.coffee': ['buy me a coffee', 'tarjota minulle kahvin'],
-    'options.backup': ['Backup', 'Varmuuskopio'],
-    'options.backupHelp': ['The file holds your settings, channels, words and marked videos. Importing replaces the current ones.', 'Tiedosto sisältää asetukset, kanavat, sanat ja merkityt videot. Tuonti korvaa nykyiset.'],
-    'options.export': ['Export to file', 'Vie tiedostoon'],
-    'options.import': ['Import from file', 'Tuo tiedostosta'],
-    'options.imported': ['Settings imported.', 'Asetukset tuotu.'],
-    'options.saveError': ['Saving failed. Nothing was changed.', 'Tallennus epäonnistui. Mitään ei muutettu.'],
-    'options.importError': ['This file is not a Siisti backup. Nothing was changed.', 'Tiedosto ei ole Siistin varmuuskopio. Mitään ei muutettu.'],
-
-    'error.badList': ['the list was empty or its format has changed', 'lista oli tyhjä tai sen muoto on muuttunut'],
-    'error.shrunk': ['the new list was much shorter, so the old one was kept; updating by hand accepts it', 'uusi lista oli paljon lyhyempi, joten vanha säilytettiin; käsin päivittäminen hyväksyy sen'],
-    'error.network': ['no connection to the list ({0})', 'listaan ei saatu yhteyttä ({0})'],
-    'menu.mark': ['Mark as AI video', 'Merkitse AI-videoksi'],
-    'menu.block': ['Block this channel', 'Estä tämä kanava'],
+  const { messages } = YTC
+  const languages = Object.keys(messages)
+  YTC.languages = languages
+  for (const texts of Object.values(messages)) {
+    texts['why.shorts'] = texts['group.shorts']
+    texts['why.label'] = texts['set.aiLabel']
+    texts['why.title'] = texts['set.aiTitle']
+    for (const code of languages) texts['set.lang=' + code] = messages[code].name
   }
 
-  let column = 0
-  YTC.TEXT = TEXT
-  YTC.hasText = key => Object.hasOwn(TEXT, key)
+  let locale = 'en'
+  YTC.locale = () => locale
   YTC.setLanguage = lang => {
     const chosen = lang === 'auto' ? chrome.i18n.getUILanguage() : lang
-    column = /^fi\b/i.test(chosen) ? 1 : 0
-    return YTC.locale()
+    const tag = String(chosen).replaceAll('_', '-').toLowerCase()
+    const base = tag.split('-')[0]
+    locale = languages.find(code => code.toLowerCase() === tag)
+      || languages.find(code => code.split('-')[0] === base) || 'en'
+    return locale
   }
-  YTC.locale = () => (column ? 'fi' : 'en')
-  YTC.t = (key, ...args) => (TEXT[key]?.[column] ?? key).replace(/\{(\d)\}/g, (m, i) => args[i] ?? '')
+  YTC.hasText = key => Object.hasOwn(messages.en, key)
+  YTC.t = (key, ...args) => {
+    const text = YTC.hasText(key) ? messages[locale][key] ?? messages.en[key] : key
+    return text.replace(/\{(\d)\}/g, (m, i) => args[i] ?? '')
+  }
 })()
 
 if (typeof module !== 'undefined') module.exports = globalThis.YTC

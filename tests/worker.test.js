@@ -5,7 +5,7 @@ const vm = require('node:vm'), fs = require('node:fs'), path = require('node:pat
 const DIR = path.join(__dirname, '../extension')
 const DAY = 864e5
 
-const startWorker = ({ data = {}, fail = {}, target = null } = {}) => {
+const startWorker = ({ data = {}, fail = {}, target = null, safari = false } = {}) => {
   const on = {}, calls = [], sent = []
   const event = name => ({ addListener: f => { on[name] = f } })
   const local = {
@@ -32,13 +32,33 @@ const startWorker = ({ data = {}, fail = {}, target = null } = {}) => {
     navigator: { locks: { request: async (name, task) => task() } },
     fetch: async url => { calls.push(url); return { ok: true, status: 200, headers: new Map(), text: async () => Array.from({ length: 1500 }, (_, i) => 'UC' + String(i).padStart(22, '0')).join('\n') } },
   })
+  if (safari) {
+    world.location = { protocol: 'safari-web-extension:' }
+    chrome.runtime.getURL = path => 'safari-web-extension://siisti/' + path
+    delete world.navigator.locks
+    delete chrome.declarativeNetRequest
+  }
   world.importScripts = (...files) => { for (const f of files) vm.runInContext(fs.readFileSync(path.join(DIR, f), 'utf8'), world) }
   vm.runInContext(fs.readFileSync(path.join(DIR, 'background.js'), 'utf8'), world)
-  const ask = message => new Promise(reply => on.message(message, {}, reply))
+  const ask = (message, sender = {}) => new Promise(reply => on.message(message, sender, reply))
   return { on, calls, sent, data, ask }
 }
 const settle = () => new Promise(r => setTimeout(r, 30))
 const day = ago => 'labels1:' + new Date(Date.now() - ago * DAY).toISOString().slice(0, 10)
+
+test('Safari serializes simultaneous UI changes without Web Locks or network rules', async () => {
+  const w = startWorker({ safari: true })
+  const write = (...args) => w.ask({ type: 'write', method: 'changeSetting', args },
+    { url: 'safari-web-extension://siisti/ui/popup.html' })
+  await Promise.all([write('lang', 'fi'), write('thumbs', 'frame1'), write('enabled', false)])
+  assert.equal(w.data.settings.lang, 'fi')
+  assert.equal(w.data.settings.thumbs, 'frame1')
+  assert.equal(w.data.settings.enabled, false)
+  assert.equal(w.data.settings.sponsors, false)
+  await w.ask({ type: 'write', method: 'changeSetting', args: ['sponsors', true] },
+    { url: 'https://www.youtube.com/' })
+  assert.equal(w.data.settings.sponsors, false)
+})
 
 test('the hourly alarm drops old labels even when Siisti is switched off', async () => {
   const w = startWorker({ data: {

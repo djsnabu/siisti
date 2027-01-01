@@ -1,5 +1,5 @@
 // Settings shared by the content script, the service worker and the UI pages.
-// Their texts are in i18n.js under "set.<key>".
+// Their texts are in messages.js under "set.<key>".
 globalThis.YTC = globalThis.YTC || {}
 
 const YTC_MENU = (value, ...options) => ({ value, options })
@@ -20,7 +20,7 @@ YTC.GROUPS = {
     ytAi: true, promos: true, watched: false, mixes: false,
     searchShelves: false, related: false, comments: false, liveChat: false,
   },
-  language: { lang: YTC_MENU('auto', 'auto', 'en', 'fi') },
+  language: { lang: YTC_MENU('auto', 'auto', ...YTC.languages) },
 }
 
 const YTC_KINDS = { enabled: true, ...Object.assign({}, ...Object.values(YTC.GROUPS)) }
@@ -75,9 +75,22 @@ YTC.readBackup = data => {
   }
 }
 
-// Reading, changing and writing back must not overlap between the popup, the settings page and
-// the service worker. The lock is shared by all of them.
-YTC.locked = task => navigator.locks.request('siisti', task)
+// Chromium shares a Web Lock across extension pages. On WebKit, taking a lock
+// on an extension URL can terminate the page. Serialize writes in its worker.
+YTC.safari = ['safari-web-extension:', 'webkit-extension:'].includes(globalThis.location?.protocol)
+let pendingWrite = Promise.resolve()
+YTC.locked = task => {
+  if (!YTC.safari) return navigator.locks.request('siisti', task)
+  const result = pendingWrite.then(task)
+  pendingWrite = result.catch(() => {})
+  return result
+}
+
+YTC.changeSetting = (key, value) => YTC.locked(async () => {
+  const { settings } = await chrome.storage.local.get('settings')
+  await chrome.storage.local.set({ settings: YTC.cleanSettings({ ...settings, [key]: value }) })
+})
+YTC.restoreBackup = backup => YTC.locked(() => chrome.storage.local.set(backup))
 
 // A channel is on at most one of the two lists. Without a list it is removed from both.
 YTC.setChannel = (channel, list) => YTC.locked(async () => {

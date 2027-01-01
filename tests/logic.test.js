@@ -1,6 +1,8 @@
 // Run: node --test tests/logic.test.js
 const test = require('node:test')
 const assert = require('node:assert/strict')
+require('../extension/lib/messages.js')
+require('../extension/lib/i18n.js')
 require('../extension/lib/settings.js')
 const YTC = require('../extension/lib/logic.js')
 
@@ -62,7 +64,20 @@ test('readAiLabel', () => {
   assert.equal(YTC.readAiLabel(badge), true)
 })
 
+test('explicit AI labels in localized titles', () => {
+  for (const label of ['Mit KI erstellt', 'Creado con IA', 'Générée par l’IA', 'Gerado por IA',
+    'Skapad med AI', 'AI से बनाया गया', 'Dibuat dengan AI', 'AI生成']) {
+    assert.ok(YTC.isAiTitle('Aurora (' + label + ')'), label)
+    assert.ok(YTC.isAiTitle('Aurora | ' + label), label)
+    assert.ok(!YTC.isAiTitle('Tutorial (' + label + ')'), label)
+  }
+  for (const title of ['Aurora (nicht mit KI erstellt)', 'Vídeo no creado con IA', 'IA ou realidade?',
+    'Pas généré par IA', 'AI生成の仕組み', 'Aurora | Dibuat dengan AI?']) assert.ok(!YTC.isAiTitle(title), title)
+})
+
 test('ageInYears', () => {
+  for (const [text, years] of [['3 tahun yang lalu', 3], ['1 thn lalu', 1], ['2 साल पहले', 2], ['५ वर्ष पहले', 5],
+    ['4 bulan yang lalu', 0], ['२ महीने पहले', 0]]) assert.equal(YTC.ageInYears(text), years, text)
   for (const [text, years] of [['1y ago', 1], ['9y ago', 9], ['3 years ago', 3], ['1 year ago', 1], ['Streamed 2 years ago', 2], ['5 v sitten', 5],
     ['11 v sitten', 11], ['1 vuosi sitten', 1], ['Striimattu 2 vuotta sitten', 2], ['10\u00a0v sitten', 10], ['11mo ago', 0], ['3w ago', 0], ['1d ago', 0],
     ['vor 3 Jahren', 3], ['Gestreamt vor 1 Jahr', 1], ['hace 2 años', 2], ['il y a 5 ans', 5], ['há 4 anos', 4], ['för 3 år sedan', 3], ['for 2 år siden', 2], ['3 anni fa', 3],
@@ -197,10 +212,34 @@ test('imported settings are validated', () => {
   assert.deepEqual(YTC.cleanKeywords([' a ', 'a', '', '*', 3]), ['a'])
 })
 
-test('every setting, reason and page text exists in both languages', () => {
+test('browser locale, manual language selection and restoring a backup', () => {
+  const previous = globalThis.chrome
+  const initial = YTC.locale()
+  try {
+    for (const [tag, expected] of [['es-MX', 'es'], ['pt_BR', 'pt-BR'], ['pt-PT', 'pt-BR'],
+      ['sv-FI', 'sv'], ['hi-IN', 'hi'], ['id-ID', 'id'], ['ja-JP', 'ja'], ['de-AT', 'de'], ['fr-CA', 'fr'], ['xx', 'en']]) {
+      globalThis.chrome = { i18n: { getUILanguage: () => tag } }
+      assert.equal(YTC.setLanguage('auto'), expected)
+      assert.equal(YTC.setLanguage('fi'), 'fi')
+      assert.equal(YTC.t('group.language'), 'Kieli')
+    }
+    for (const lang of YTC.languages) {
+      const backup = YTC.readBackup({ app: 'siisti', settings: { lang }, allowed: [], blocked: [], keywords: [] })
+      assert.equal(YTC.setLanguage(backup.settings.lang), lang)
+      assert.equal(YTC.t('set.lang=' + lang), YTC.messages[lang].name)
+      assert.ok(YTC.t('options.listStatus', '123', 'DATE').includes('123'))
+      assert.ok(YTC.t('options.listStatus', '123', 'DATE').includes('DATE'))
+    }
+  } finally {
+    if (previous === undefined) delete globalThis.chrome
+    else globalThis.chrome = previous
+    YTC.setLanguage(initial)
+  }
+})
+
+test('every setting, reason and page text exists in every language', () => {
   const fs = require('node:fs')
   const read = f => fs.readFileSync(require('node:path').join(__dirname, '../extension', f), 'utf8')
-  require('../extension/lib/i18n.js')
   const used = new Set()
   for (const [group, items] of Object.entries(YTC.GROUPS)) {
     used.add('group.' + group)
@@ -216,8 +255,18 @@ test('every setting, reason and page text exists in both languages', () => {
   for (const m of read('content/content.js').matchAll(/why: '(\w+)'/g)) assert.ok(YTC.hasText('why.' + m[1]), m[1])
   for (const kind of ['sponsor', 'selfpromo', 'interaction']) used.add('skip.' + kind)
   for (const key of used) assert.ok(YTC.hasText(key), key)
-  for (const [key, pair] of Object.entries(YTC.TEXT)) {
-    assert.ok(pair.length === 2 && pair.every(Boolean), key)
+  used.add('name')
+  for (const key of Object.keys(YTC.messages.en)) {
     if (!key.endsWith('.hint')) assert.ok(used.has(key), 'unused: ' + key)
+  }
+  const slots = text => (text.match(/\{\d+\}/g) || []).sort()
+  for (const [code, messages] of Object.entries(YTC.messages)) {
+    assert.deepEqual(Object.keys(messages).sort(), Object.keys(YTC.messages.en).sort(), code)
+    for (const [key, text] of Object.entries(messages)) {
+      assert.ok(text.trim(), code + ' ' + key)
+      assert.deepEqual(slots(text), slots(YTC.messages.en[key]), code + ' ' + key)
+    }
+    const manifest = JSON.parse(read('_locales/' + code.replace('-', '_') + '/messages.json'))
+    assert.ok(manifest.description.message.length > 0 && manifest.description.message.length <= 132, code)
   }
 })

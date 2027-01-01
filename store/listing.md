@@ -5,7 +5,7 @@ Copy these into the [Developer Dashboard](https://chrome.google.com/webstore/dev
 ## Store listing
 
 - **Category:** Functionality & UI
-- **Language:** English (default), Finnish
+- **Languages in the package** include English (default), Finnish, Swedish, German, French, Spanish, Brazilian Portuguese, Hindi, Indonesian and Japanese. The detailed descriptions below are in English and Finnish.
 - **Homepage URL:** https://github.com/djsnabu/siisti
 - **Support URL:** https://github.com/djsnabu/siisti/issues
 - **Mature content:** No
@@ -34,7 +34,7 @@ Hide old or already watched videos, comments, live chat, suggestions or Mix play
 GOOD TO KNOW
 • No filter finds every AI video, and the community list has mistakes. The menu shows what was hidden and why, and you can always show a channel.
 • Siisti does not block ads.
-• The menu is in English and Finnish.
+• The menu follows your browser language. You can also choose English, Finnish, Swedish, German, French, Spanish, Brazilian Portuguese, Hindi, Indonesian or Japanese.
 
 PRIVACY
 No account, no ads, no tracking. The maker of Siisti receives nothing about you. Settings and checked video ids stay on your computer.
@@ -68,7 +68,7 @@ Piilota vanhat tai jo katsotut videot, kommentit, livechat, ehdotukset tai Mix-s
 HYVÄ TIETÄÄ
 • Mikään suodatin ei löydä kaikkia AI-videoita, ja yhteisön listalla on virheitä. Valikko näyttää, mitä piilotettiin ja miksi, ja voit sallia kanavan pysyvästi.
 • Siisti ei estä mainoksia.
-• Valikko on suomeksi ja englanniksi.
+• Valikko käyttää selaimen kieltä. Voit myös valita kieleksi suomen, englannin, ruotsin, saksan, ranskan, espanjan, brasilianportugalin, hindin, indonesian tai japanin.
 
 YKSITYISYYS
 Ei tiliä, ei mainoksia, ei seurantaa. Siistin tekijä ei saa sinusta mitään tietoja. Asetukset ja tarkistettujen videoiden tunnisteet pysyvät koneellasi.

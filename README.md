@@ -4,7 +4,9 @@
 
 A browser extension that cleans up YouTube on the desktop: no Shorts, no AI videos, no clickbait thumbnails. *Siisti* is Finnish for "tidy", and also for "cool".
 
-It is made for Brave, and the interface is in English and Finnish. [Ohjeet suomeksi](README.fi.md)
+Made for Brave. [Ohjeet suomeksi](README.fi.md)
+
+Siisti follows your browser language by default. To switch, open **Language** at the bottom of the menu. Choose from English, Finnish, Swedish, German, French, Spanish, Brazilian Portuguese, Hindi, Indonesian and Japanese. If your browser language is unavailable, Siisti uses English.
 
 **[Install Siisti in Brave or Chrome](https://chromewebstore.google.com/detail/dbmbmaomfkfcohgldiaggacmondklbcm)** from the Chrome Web Store. Updates are automatic. Reload any open YouTube tabs after installing.
 

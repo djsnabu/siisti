@@ -16,11 +16,15 @@ globalThis.YTC = globalThis.YTC || {}
     /^(?:\D* )?(?:vor|hace|il y a|há|för|for) (\d+) ?(?:jahr(?:en)?|j\.|años?|ans?|anos?|år)(?: sedan| siden)?$/iu,
     // it, nl, pl, ru, uk, et, tr
     /^(?:\D* )?(\d+) ?(?:ann[oi]|jaar|lat[a]?|rok|год|года|лет|рік|роки|років|aastat?|yıl) (?:fa|geleden|temu|назад|тому|tagasi|önce)$/iu,
+    // id, hi
+    /^(?:\D* )?(\d+) (?:tahun|thn) (?:yang )?lalu$/iu,
+    /^(?:\D* )?(\d+) (?:साल|वर्ष) पहले$/u,
     // zh, ja, ko
     /^\D*(\d+) ?(?:年前|년 전)\D*$/u,
   ]
   const ageInYears = text => {
     const t = (text || '').slice(0, 80).replace(/\s+/g, ' ').trim()
+      .replace(/[०-९]/g, digit => digit.charCodeAt(0) - 0x0966)
     for (const re of AGES) { const m = re.exec(t); if (m) return +m[1] }
     return 0
   }
@@ -35,7 +39,15 @@ globalThis.YTC = globalThis.YTC || {}
 
   // A bracketed label is a declaration even when the title has a word like "best" or "what" in it.
   const BRACKET_LABEL = new RegExp(`${OPEN}\\s*(?:[\\p{L}\\d%]+ ){0,2}(?:ai|a\\.i\\.)[- ]?${THING}\\s*${CLOSE}`, 'iu')
+  // Only accept explicit labels in brackets or at the end after a separator.
+  const LOCAL_LABEL = [
+    'mit ki (?:erstellt|generiert)', '(?:cread|generad)[oa] (?:con|por) ia',
+    "(?:créé|généré)e? (?:par|avec) (?:l')?ia", '(?:criad|gerad)[oa] (?:com|por) ia',
+    'skapa[dt] med ai', 'ai से बना(?:या गया|ई गई)',
+    'dibuat (?:dengan|oleh) ai', 'ai(?:生成|で生成)',
+  ].join('|')
   const STRONG = [
+    new RegExp(`(?:${OPEN}\\s*(?:${LOCAL_LABEL})\\s*${CLOSE}|${SEP}\\s*(?:${LOCAL_LABEL})$)`, 'iu'),
     // whole hashtags; plain #ai, #sora or #suno prove nothing and are left out
     /(?:^|[^\p{L}\p{N}_&])#(?:ai[-_]?generated(?:video|videos|art|music|content|animation|film|images?)?|(?:made|created|generated)(?:with|by|using)(?:ai|sora2?|veo3?|suno(?:ai)?|udio|midjourney|kling(?:ai)?|runway)|ai(?:video|videos|film|films|shortfilm|shortfilms|movie|movies|animation|animations|musicvideo|musicvideos|cinema|cover|covers|song|songs|story|stories|asmr|influencer)|sora2?(?:video|videos|ai)|tekoäly(?:video|musiikki|taide|elokuva))(?![\p{L}\p{N}_])/iu,
     // "| AI Short Film"

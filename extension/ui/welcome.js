@@ -1,5 +1,8 @@
 // The first page after installing. It asks before anything about the user's videos is sent.
 const ASKED = { ask: Object.fromEntries(YTC.ASK_FIRST.map(key => [key, false])) }
+if (YTC.safari) {
+  document.querySelector('[data-text="welcome.pin"]').dataset.text = 'welcome.safari'
+}
 
 const answer = async () => {
   const s = await readSettings()

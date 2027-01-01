@@ -1,4 +1,4 @@
-importScripts('lib/i18n.js', 'lib/settings.js', 'lib/logic.js')
+importScripts('lib/messages.js', 'lib/i18n.js', 'lib/settings.js', 'lib/logic.js')
 
 const LIST_URL = 'https://raw.githubusercontent.com/Override92/AiSList/main/AiSList/aislist_blocklist_channelids.txt'
 const store = chrome.storage.local
@@ -7,6 +7,8 @@ const getSettings = async () => YTC.cleanSettings((await store.get('settings')).
 // --- Thumbnails -------------------------------------------------------------------------------
 const RULESETS = ['frame1', 'frame2', 'frame3', 'blank']
 const syncRules = async () => {
+  // The Safari package handles thumbnails in the page, without network rules.
+  if (!chrome.declarativeNetRequest) return
   const s = await getSettings()
   const on = s.enabled && s.thumbs !== 'off' ? [s.thumbs] : []
   await chrome.declarativeNetRequest.updateEnabledRulesets({
@@ -127,6 +129,13 @@ const handlers = {
   async block({ channel }, sender) { await block(channel, sender.tab?.id) },
   async unblock({ channel }) { if (CHANNEL.test(channel?.id)) await YTC.setChannel(channel, null) },
   async unmark({ video }) { if (VIDEO.test(video?.id)) await YTC.setMarked(video, false) },
+}
+if (YTC.safari) {
+  handlers.write = async ({ method, args }, sender) => {
+    if (!sender.url?.startsWith(chrome.runtime.getURL('ui/'))) return
+    if (!['changeSetting', 'restoreBackup', 'setChannel', 'setMarked'].includes(method)) return
+    return { value: await YTC[method](...args) ?? null }
+  }
 }
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   const handler = Object.hasOwn(handlers, message?.type) && handlers[message.type]

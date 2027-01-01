@@ -2,7 +2,9 @@
 
 # Siisti
 
-Selainlisäosa, joka siivoaa YouTuben tietokoneella: ei Shortseja, ei AI-videoita, ei klikkikansikuvia. Se on tehty Bravelle, ja käyttöliittymä on suomeksi ja englanniksi. [In English](README.md)
+Bravelle tehty selainlisäosa, joka siivoaa YouTuben tietokoneella. Ei Shortseja, ei AI-videoita, ei klikkikansikuvia. [In English](README.md)
+
+Siisti käyttää oletuksena selaimen kieltä. Voit vaihtaa kielen valikon lopusta kohdasta **Kieli**. Vaihtoehdot ovat suomi, englanti, ruotsi, saksa, ranska, espanja, brasilianportugali, hindi, indonesia ja japani. Jos selaimen kieltä ei ole tarjolla, Siisti käyttää englantia.
 
 **[Asenna Siisti Braveen tai Chromeen](https://chromewebstore.google.com/detail/dbmbmaomfkfcohgldiaggacmondklbcm)** Chrome Web Storesta. Lisäosa päivittyy automaattisesti. Lataa avoimet YouTube-välilehdet uudelleen asennuksen jälkeen.
 

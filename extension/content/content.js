@@ -212,10 +212,9 @@
   }
 
   // The Shorts chip and search filter have nothing but their text to tell them apart.
-  // The word is the same in Finnish and English.
   const hideShortsButtons = () => {
     for (const el of document.querySelectorAll('yt-chip-cloud-chip-renderer, ytd-search-filter-renderer')) {
-      const hide = settings.shorts && /^shorts(?:$|[^\p{L}])/iu.test(el.textContent.trim())
+      const hide = settings.shorts && /^(?:shorts|ショート(?:動画)?|शॉर्ट्स)(?:$|[^\p{L}\p{M}])/iu.test(el.textContent.trim())
       mark(el, hide ? 'hide' : null, hide ? 'shorts' : null)
     }
   }
@@ -387,6 +386,7 @@
     const on = !settings.enabled ? [] : SHARED.filter(k => settings[k] === true)
     if (settings.enabled && settings.thumbs !== 'off') on.push('thumbs')
     root.setAttribute('data-ytc-on', on.join(' '))
+    YTC.setThumbnailMode?.(settings.enabled ? settings.thumbs : 'off')
     hiddenHere.clear()
     queue.clear() // checks left over from before the change are asked for again
     if (settings.enabled) return runScan()

@@ -20,7 +20,7 @@ const showItems = (key, items, empty, href, remove, extra = () => null) => {
 const showChannels = (key, channels) => showItems(key, channels, 'options.none', 'https://www.youtube.com/channel/', c => setChannel(c, null))
 
 const showList = (meta = {}) => {
-  const locale = YTC.locale() === 'fi' ? 'fi-FI' : 'en-GB'
+  const locale = YTC.locale() === 'en' ? 'en-GB' : YTC.locale()
   const parts = [meta.count
     ? t('options.listStatus', meta.count.toLocaleString(locale), new Date(meta.checked).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' }))
     : t('options.listMissing')]
@@ -88,7 +88,7 @@ $('file').onchange = async () => {
   try { backup = YTC.readBackup(JSON.parse(text)) } catch { /* not JSON */ }
   if (!backup) { $('backupStatus').textContent = t('options.importError'); return }
   try {
-    await YTC.locked(() => store.set(backup))
+    await restoreBackup(backup)
   } catch {
     $('backupStatus').textContent = t('options.saveError')
     return

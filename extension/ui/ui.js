@@ -1,5 +1,5 @@
 // Shared by the popup and the options page.
-const { t, setChannel, setMarked, reportUrl } = YTC
+const { t, reportUrl } = YTC
 const store = chrome.storage.local
 const $ = id => document.getElementById(id)
 
@@ -10,7 +10,15 @@ const el = (tag, props = {}, ...children) => {
 }
 
 const readSettings = async () => YTC.cleanSettings((await store.get('settings')).settings)
-const changeSetting = (key, value) => YTC.locked(async () => store.set({ settings: { ...(await readSettings()), [key]: value } }))
+const writer = method => !YTC.safari ? YTC[method] : async (...args) => {
+  const result = await chrome.runtime.sendMessage({ type: 'write', method, args })
+  if (!result) throw new Error('Siisti could not save ' + method)
+  return result.value
+}
+const changeSetting = writer('changeSetting')
+const setChannel = writer('setChannel')
+const setMarked = writer('setMarked')
+const restoreBackup = writer('restoreBackup')
 
 const settingRow = (key, kind, value, onChange) => {
   const id = 'set-' + key, text = 'set.' + key

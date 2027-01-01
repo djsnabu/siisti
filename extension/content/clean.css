@@ -31,9 +31,9 @@ html[data-ytc-on~="shorts"] {
     ytd-compact-video-renderer:has(a#thumbnail[href^="/shorts/"]),
     yt-lockup-view-model:has(a.ytLockupViewModelContentImage[href^="/shorts/"])
   ):not(ytd-browse:is([page-subtype="playlist"], [page-subtype="history"]) *),
-  ytd-guide-entry-renderer:has(> a#endpoint[title="Shorts"]),
+  ytd-guide-entry-renderer:has(> a#endpoint:is([href^="/shorts"], [title="Shorts"], [title="ショート"], [title="शॉर्ट्स"])),
   ytd-mini-guide-entry-renderer:has(> a#endpoint[href^="/shorts"]),
-  yt-tab-shape[tab-title="Shorts"] { display: none !important; }
+  yt-tab-shape:is([tab-title="Shorts"], [tab-title="ショート"], [tab-title="शॉर्ट्स"]) { display: none !important; }
 }
 
 /* The autoplay card aligns its image to the top, which shows the black bar of a 4:3 frame. */
